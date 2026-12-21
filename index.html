@@ -214,6 +214,77 @@
       opacity: 0;
       transform: translateY(6px);
     }
+
+    /* Reference-inspired 3D Earth Boot & Screensaver HUD */
+    .earth-grad-clock {
+      background: linear-gradient(100deg, #a7f3d0, #38bdf8 52%, #fde68a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.85));
+    }
+    .earth-hud-btn {
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: rgba(10, 34, 51, 0.84);
+      color: #f1f5f9;
+      border-radius: 0.625rem;
+      padding: 0.36rem 0.72rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+    .earth-hud-btn:hover { background: rgba(56, 189, 248, 0.28); transform: translateY(-1px); }
+    .earth-hud-btn.cyan { background: rgba(8, 145, 178, 0.85); border-color: #38bdf8; }
+    .earth-hud-btn.amber { border-color: rgba(245, 158, 11, 0.6); color: #fcd34d; }
+    .earth-hud-btn.rose { background: #e11d48; border-color: #fb7185; color: #fff; }
+    .earth-hud-btn.emerald { background: #059669; border-color: #34d399; color: #fff; }
+    .ss-cat-btn {
+      padding: 0.28rem 0.6rem;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(15, 23, 42, 0.82);
+      color: #cbd5e1;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s;
+      white-space: nowrap;
+    }
+    .ss-cat-btn.on { background: #0d9488; border-color: #2dd4bf; color: #fff; }
+    .earth-veil {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 50% 47%, rgba(2, 6, 23, 0) 34%, rgba(2, 6, 23, 0.45) 72%, rgba(2, 6, 23, 0.86) 100%);
+    }
+    .orbit-mod-btn {
+      position: absolute;
+      top: 50%; left: 50%;
+      margin-top: -15px; margin-left: -82px;
+      background: rgba(2, 6, 23, 0.86);
+      border: 1px solid rgba(20, 184, 166, 0.78);
+      color: #5eead4;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(20, 184, 166, 0.38);
+      animation: floatOrbitMod 9.5s linear forwards;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .orbit-mod-btn:hover { background: rgba(20, 184, 166, 0.32); border-color: #facc15; color: #fef08a; }
+    @keyframes floatOrbitMod {
+      0%   { opacity: 0; transform: rotate(var(--angle)) translateX(var(--radius)) rotate(calc(-1 * var(--angle))) scale(0.65); }
+      15%  { opacity: 0.96; transform: rotate(calc(var(--angle) + 20deg)) translateX(var(--radius)) rotate(calc(-1 * (var(--angle) + 20deg))) scale(1); }
+      85%  { opacity: 0.96; transform: rotate(calc(var(--angle) + 95deg)) translateX(var(--radius)) rotate(calc(-1 * (var(--angle) + 95deg))) scale(1); }
+      100% { opacity: 0; transform: rotate(calc(var(--angle) + 115deg)) translateX(var(--radius)) rotate(calc(-1 * (var(--angle) + 115deg))) scale(0.65); }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -934,12 +1005,40 @@
       </div>
 
       <div class="p-5 space-y-4 text-xs max-h-[75vh] overflow-y-auto scroll-thin">
-        <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-base shrink-0">SR</div>
-          <div class="min-w-0">
-            <div class="text-sm font-semibold">Tim Pengembang StruktuRA 3D</div>
-            <div class="text-[var(--muted-foreground)]">Teknik Sipil & Rekayasa Perangkat Lunak Interaktif · Indonesia</div>
-            <div class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full status-badge-ok font-mono">● Engine Aktif · 60 FPS Canvas</div>
+        <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-base shrink-0">MH</div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-[var(--foreground)]">Mohamad Hartadi</div>
+              <div class="text-[var(--muted-foreground)]">Konsultan Teknik &amp; Programmer · Indonesia</div>
+              <div class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full status-badge-ok font-mono">● Engine Aktif · 60 FPS Canvas</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[var(--border)]">
+            <a href="https://adikds-byte.github.io/My-Profil/" target="_blank" rel="noopener noreferrer"
+              class="flex items-center gap-2 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition text-[var(--foreground)]">
+              <svg class="w-4 h-4 text-[var(--primary)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+              </svg>
+              <div class="min-w-0">
+                <div class="text-[11px] text-[var(--muted-foreground)]">My Profil</div>
+                <div class="font-medium truncate">Mohamad Hartadi ↗</div>
+              </div>
+            </a>
+            <a href="https://wa.me/6282231036047" target="_blank" rel="noopener noreferrer"
+              class="flex items-center gap-2 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--success)] transition text-[var(--foreground)]">
+              <svg class="w-4 h-4 text-[var(--success)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              <div class="min-w-0">
+                <div class="text-[11px] text-[var(--muted-foreground)]">WhatsApp</div>
+                <div class="font-mono font-medium truncate">082231036047 ↗</div>
+              </div>
+            </a>
+          </div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">
+            Profil lengkap: <a href="https://adikds-byte.github.io/My-Profil/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--primary)]">Mohamad Hartadi — Konsultan Teknik &amp; Programmer</a>
           </div>
         </div>
 
@@ -1034,79 +1133,122 @@
   <!-- =========================================================
        SPLASH LOADING SCREEN — 3D EARTH + MASEHI & HIJRIYAH
   ========================================================== -->
-  <div id="splashOverlay" class="earth-overlay fixed inset-0 z-[70] flex flex-col items-center justify-center p-4 sm:p-6 overflow-hidden no-print">
-    <canvas id="earthSplashCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+  <div id="splashOverlay" class="earth-overlay fixed inset-0 z-[70] flex flex-col items-center justify-between p-4 sm:p-6 overflow-hidden no-print">
+    <canvas id="earthSplashCanvas" class="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing" title="Geser untuk memutar Bumi 3D • Scroll untuk Zoom In/Out"></canvas>
+    <div class="earth-veil"></div>
 
-    <div class="relative z-10 flex flex-col items-center text-center max-w-md w-full space-y-4 pointer-events-none">
-      <!-- Live DateTime Pill -->
-      <div class="glass-dark rounded-2xl px-4 py-2.5 space-y-0.5 anim-fade-up">
-        <div id="splashClock" class="text-2xl sm:text-3xl font-semibold tracking-wider font-mono tabular-nums text-white">--:--:--</div>
-        <div id="splashMasehi" class="text-xs sm:text-sm text-sky-200 font-medium">Memuat kalender Masehi...</div>
-        <div id="splashHijri" class="text-xs text-emerald-300 font-medium">Memuat kalender Hijriyah...</div>
+    <!-- Top Badge & Earth Controls -->
+    <div class="relative z-10 w-full flex flex-wrap items-center justify-between gap-2">
+      <div class="glass-dark rounded-xl px-3.5 py-2 flex items-center gap-2 font-mono text-[11px] text-sky-100">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" style="box-shadow:0 0 10px #34d399"></span>
+        <span>REALISTIC 3D EARTH ENGINE &bull; STRUKTURA 3D PRO</span>
       </div>
-
-      <!-- Spacer letting 3D Earth breathe in center -->
-      <div class="h-36 sm:h-48"></div>
-
-      <!-- Branding & Progress -->
-      <div class="glass-dark rounded-2xl px-5 py-4 w-full space-y-3 pointer-events-auto anim-fade-up">
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">StruktuRA 3D Pro</h1>
-          <p class="text-xs text-slate-300">Pemodelan & Analisis Struktur Gedung · SNI 2847 · 1727 · 1726</p>
-        </div>
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs text-slate-300">
-            <span id="splashStatus">Menyiapkan mesin grafis 3D...</span>
-            <span id="splashPct" class="font-mono tabular-nums">0%</span>
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
-            <div id="splashBar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-emerald-400 transition-all duration-150" style="width:0%"></div>
-          </div>
-        </div>
-        <button id="splashSkipBtn" class="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium text-white transition">
-          Masuk ke Aplikasi
-        </button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="splashZoomIn" class="earth-hud-btn cyan">+ Zoom</button>
+        <button type="button" id="splashZoomOut" class="earth-hud-btn">&minus; Zoom</button>
+        <button type="button" id="splashZoomReset" class="earth-hud-btn amber">&#10226; Reset</button>
       </div>
+    </div>
+
+    <!-- Center HUD Clock + Dual Calendar + Progress -->
+    <div class="relative z-10 flex flex-col items-center text-center max-w-2xl w-full px-5 py-6 rounded-3xl pointer-events-none"
+         style="background:radial-gradient(120% 130% at 50% 45%, rgba(2,8,20,0.62), rgba(2,8,20,0.22) 68%, transparent 88%); backdrop-filter:blur(3px);">
+      <div class="font-mono text-[10px] sm:text-xs tracking-[0.24em] text-sky-400 font-bold">STRUKTUR BETON BERTULANG &bull; GEMPA SNI 1726 &bull; ANALISIS MOMEN 3D</div>
+      <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-white mt-1" style="text-shadow:0 4px 20px rgba(0,0,0,0.85)">StruktuRA 3D Pro</h1>
+      <div id="splashClock" class="earth-grad-clock text-4xl sm:text-6xl font-black tracking-wider font-mono tabular-nums leading-none mt-2">--:--:--</div>
+      <div class="mt-2.5 inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-slate-950/80 border border-sky-400/45 font-mono text-xs">
+        <span id="splashMasehi" class="text-emerald-400 font-bold uppercase">Memuat kalender Masehi…</span>
+        <span class="text-slate-500">|</span>
+        <span id="splashHijri" class="text-amber-400 font-bold">&#9790; Memuat kalender Hijriyah…</span>
+      </div>
+      <div class="w-full max-w-sm h-2 rounded-full bg-sky-400/20 border border-sky-400/30 overflow-hidden mt-4">
+        <div id="splashBar" class="h-full rounded-full transition-all duration-200" style="width:0%; background:linear-gradient(90deg,#10b981,#38bdf8,#f59e0b)"></div>
+      </div>
+      <div class="mt-1.5 flex items-center gap-2 font-mono text-[11px] text-slate-300">
+        <span id="splashStatus">Menginisialisasi Bumi 3D Nyata &amp; mesin struktur…</span>
+        <span id="splashPct" class="text-sky-300 font-bold tabular-nums">0%</span>
+      </div>
+    </div>
+
+    <!-- Bottom Actions -->
+    <div class="relative z-10 flex flex-wrap items-center justify-center gap-2">
+      <button type="button" id="btnHoldBootScreen" class="earth-hud-btn amber">&#9208; Tahan Loading (Eksplorasi 3D)</button>
+      <button type="button" id="splashSkipBtn" class="earth-hud-btn cyan">&#9654; Masuk ke Aplikasi</button>
     </div>
   </div>
 
   <!-- =========================================================
-       SCREENSAVER — 3D EARTH + QUOTES/DOA + MASEHI & HIJRIYAH
+       SCREENSAVER — 3D EARTH + ORBIT MODUL + DOA/HIKMAH/MOTIVASI
   ========================================================== -->
-  <div id="screensaverOverlay" class="earth-overlay fade-out fixed inset-0 z-[65] flex flex-col justify-between p-4 sm:p-8 overflow-hidden no-print">
-    <canvas id="earthSaverCanvas" class="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+  <div id="screensaverOverlay" class="earth-overlay fade-out fixed inset-0 z-[65] flex flex-col justify-between p-3.5 sm:p-6 overflow-hidden no-print">
+    <canvas id="earthSaverCanvas" class="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing" title="Geser untuk memutar Bumi 3D • Scroll untuk Zoom In/Out"></canvas>
+    <div id="ssOrbitLayer" class="absolute inset-0 pointer-events-none z-[4] overflow-hidden"></div>
+    <div class="earth-veil z-[1]"></div>
 
-    <!-- Top Clocks -->
-    <div class="relative z-10 flex flex-wrap items-start justify-between gap-3 pointer-events-none">
-      <div class="glass-dark rounded-2xl px-4 py-3 space-y-0.5">
-        <div id="saverClock" class="text-3xl sm:text-5xl font-semibold tracking-wider font-mono tabular-nums text-white leading-none">--:--:--</div>
-        <div id="saverMasehi" class="text-xs sm:text-sm text-sky-200 font-medium pt-1">Memuat...</div>
-        <div id="saverHijri" class="text-xs sm:text-sm text-emerald-300 font-medium">Memuat...</div>
+    <!-- Top Brand & Controls -->
+    <div class="relative z-10 w-full flex flex-wrap items-center justify-between gap-2.5">
+      <div class="glass-dark rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
+        <span class="text-xl" aria-hidden="true">&#127758;</span>
+        <div>
+          <div class="font-mono text-[11px] sm:text-xs font-extrabold text-white tracking-wide">SCREENSAVER 3D — STRUKTURA 3D PRO</div>
+          <div class="font-mono text-[10px] text-cyan-300">Bumi 3D Nyata &bull; Orbit Modul Gedung &bull; Motivasi &amp; Doa</div>
+        </div>
       </div>
 
-      <button id="saverCloseBtn" class="pointer-events-auto glass-dark px-3.5 py-2 rounded-xl text-xs font-medium text-white hover:bg-white/15 transition flex items-center gap-1.5">
-        <span>Kembali ke Aplikasi</span>
-        <span>✕</span>
-      </button>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="saverZoomIn" class="earth-hud-btn cyan">+ Zoom</button>
+        <button type="button" id="saverZoomOut" class="earth-hud-btn">&minus; Zoom</button>
+        <button type="button" id="saverZoomReset" class="earth-hud-btn amber">&#10226; Reset</button>
+        <button type="button" id="saverCloseBtn" class="earth-hud-btn rose">&#9211; Tutup</button>
+      </div>
     </div>
 
-    <!-- Bottom Quotes, Motivation & Doa Card -->
-    <div class="relative z-10 max-w-2xl w-full mx-auto">
-      <div class="glass-dark rounded-2xl px-5 py-4 sm:px-6 sm:py-5 text-center space-y-2.5">
-        <div class="flex items-center justify-center gap-2">
-          <span id="saverBadge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">Doa Pilihan</span>
+    <!-- Center Clock & Dual Calendar -->
+    <div class="relative z-10 text-center my-auto pointer-events-none px-2">
+      <div class="font-mono text-[10px] sm:text-xs tracking-[0.26em] text-sky-400 font-bold">REKAYASA STRUKTUR GEDUNG &bull; MODE SIAGA 3D BUMI NYATA</div>
+      <div class="text-xs sm:text-base font-bold text-amber-200 mt-1" style="text-shadow:0 0 18px rgba(250,204,21,0.45)">SNI 2847:2019 &bull; SNI 1727:2020 &bull; SNI 1726:2019</div>
+      <div id="saverClock" class="earth-grad-clock text-4xl sm:text-7xl font-black tracking-wider font-mono tabular-nums leading-none mt-2">--:--:--</div>
+      <div class="mt-2.5 inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-slate-950/85 border border-sky-400/50 font-mono text-xs shadow-xl">
+        <span id="saverMasehi" class="text-emerald-400 font-bold uppercase">—</span>
+        <span class="text-slate-500">|</span>
+        <span id="saverHijri" class="text-amber-400 font-bold">&#9790; —</span>
+      </div>
+    </div>
+
+    <!-- Bottom Quotes, Hikmah & Doa Panel -->
+    <div class="relative z-10 max-w-3xl w-full mx-auto">
+      <div class="rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 text-center space-y-2"
+           style="background:rgba(2,8,20,0.86); border:1.5px solid rgba(250,204,21,0.46); backdrop-filter:blur(12px); box-shadow:0 24px 60px rgba(0,0,0,0.65), 0 0 22px rgba(250,204,21,0.14);">
+        <!-- Category Tabs + Audio / Step / Pause Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-500/25 pb-2.5 font-mono">
+          <div class="flex flex-wrap items-center gap-1" id="ssCatTabs">
+            <button type="button" class="ss-cat-btn on" data-wcat="all">&#10024; Semua</button>
+            <button type="button" class="ss-cat-btn" data-wcat="doa">&#129330; Doa</button>
+            <button type="button" class="ss-cat-btn" data-wcat="hikmah">&#128214; Hikmah</button>
+            <button type="button" class="ss-cat-btn" data-wcat="motivasi">&#127775; Motivasi</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" id="saverSpeak" class="earth-hud-btn emerald !py-1 !px-2.5">&#128266; Dengarkan</button>
+            <button type="button" id="saverPrev" class="earth-hud-btn !py-1 !px-2">&#9664;</button>
+            <span id="saverIdx" class="text-amber-400 font-bold text-[11px] px-1 tabular-nums">1/10</span>
+            <button type="button" id="saverNext" class="earth-hud-btn !py-1 !px-2">&#9654;</button>
+            <button type="button" id="saverPauseBtn" class="earth-hud-btn !py-1 !px-2.5">Jeda</button>
+          </div>
         </div>
-        <div id="saverQuoteWrap" class="quote-fade space-y-2">
-          <div id="saverArabic" class="arabic-text text-xl sm:text-2xl text-amber-100"></div>
-          <div id="saverLatin" class="text-xs italic text-sky-200/90"></div>
-          <div id="saverText" class="text-sm sm:text-base font-medium text-white leading-relaxed"></div>
-          <div id="saverSource" class="text-xs text-slate-300"></div>
+
+        <div id="saverQuoteWrap" class="quote-fade space-y-1.5">
+          <div id="saverBadge" class="font-mono text-[11px] tracking-[0.14em] text-amber-400 font-extrabold uppercase">Doa Pilihan</div>
+          <div id="saverArabic" class="arabic-text text-lg sm:text-2xl text-amber-100"></div>
+          <div id="saverLatin" class="text-xs italic text-sky-300"></div>
+          <div id="saverText" class="text-sm sm:text-base font-semibold text-white leading-relaxed"></div>
+          <div id="saverSource" class="font-mono text-[11px] text-slate-400"></div>
         </div>
-        <div class="flex items-center justify-center gap-2 pt-1">
-          <button id="saverPrev" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white border border-white/15">‹ Sebelumnya</button>
-          <button id="saverNext" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white border border-white/15">Berikutnya ›</button>
+
+        <!-- Rotating Progress Bar -->
+        <div class="w-full max-w-md h-1 rounded-full bg-sky-400/20 overflow-hidden mx-auto mt-2">
+          <div id="ssBar" class="h-full rounded-full" style="width:0%; background:linear-gradient(90deg,#10b981,#38bdf8,#f59e0b)"></div>
         </div>
-        <div class="text-xs text-slate-400">Seret layar untuk memutar Bumi 3D · Tekan Esc atau klik Kembali untuk melanjutkan</div>
+        <div class="text-[11px] text-slate-400">Geser Bumi 3D untuk memutar &bull; Scroll/Zoom untuk mendekat &bull; Klik pil modul yang mengorbit untuk langsung membuka</div>
       </div>
     </div>
   </div>
@@ -3374,25 +3516,49 @@
       function createEarthInstance(canvasId, opts = {}) {
         const el = document.getElementById(canvasId);
         const eCtx = el.getContext("2d");
-        let lonOffset = opts.startLon ?? -112; // Focus Indonesia right away!
-        let latTilt = opts.latTilt ?? 0.16;
+        const initLon = opts.startLon ?? -112; // Focus Indonesia right away!
+        const initTilt = opts.latTilt ?? 0.14;
+        let lonOffset = initLon;
+        let targetLon = initLon;
+        let latTilt = initTilt;
+        let targetTilt = initTilt;
+        let zoomF = 1.0;
+        let targetZoom = 1.0;
         let running = false;
         let rafId = null;
-        let draggingG = false, lx = 0, ly = 0;
+        let draggingG = false, lx = 0, ly = 0, pinchD = 0;
 
-        if (opts.interactive) {
+        if (opts.interactive !== false) {
           el.addEventListener("pointerdown", (e) => {
             draggingG = true; lx = e.clientX; ly = e.clientY;
-            el.setPointerCapture(e.pointerId);
+            try { el.setPointerCapture(e.pointerId); } catch (_) {}
           });
           el.addEventListener("pointermove", (e) => {
             if (!draggingG) return;
             const dx = e.clientX - lx, dy = e.clientY - ly;
             lx = e.clientX; ly = e.clientY;
-            lonOffset += dx * 0.35;
-            latTilt = clamp(latTilt + dy * 0.005, -0.75, 0.75);
+            targetLon += dx * 0.42;
+            targetTilt = clamp(targetTilt + dy * 0.006, -0.88, 0.88);
           });
           el.addEventListener("pointerup", () => { draggingG = false; });
+          el.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            targetZoom = clamp(targetZoom * (e.deltaY > 0 ? 0.9 : 1.11), 0.55, 2.35);
+          }, { passive: false });
+          el.addEventListener("touchstart", (e) => {
+            if (e.touches.length === 2) {
+              draggingG = false;
+              pinchD = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            }
+          }, { passive: true });
+          el.addEventListener("touchmove", (e) => {
+            if (e.touches.length === 2 && pinchD > 0) {
+              const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+              targetZoom = clamp(targetZoom * (d / pinchD), 0.55, 2.35);
+              pinchD = d;
+            }
+          }, { passive: true });
+          el.addEventListener("touchend", () => { pinchD = 0; });
         }
 
         function projSphere(latDeg, lonDeg, cx, cy, R, rotLon) {
@@ -3447,7 +3613,11 @@
 
           const cx = W / 2;
           const cy = H * (opts.centerYRatio ?? 0.48);
-          const R = Math.min(W, H) * (opts.radiusRatio ?? 0.28);
+          if (!draggingG) targetLon += opts.spinSpeed ?? 0.2;
+          lonOffset += (targetLon - lonOffset) * 0.12;
+          latTilt += (targetTilt - latTilt) * 0.12;
+          zoomF += (targetZoom - zoomF) * 0.14;
+          const R = Math.min(W, H) * (opts.radiusRatio ?? 0.28) * zoomF;
 
           // Atmosphere outer Fresnel glow
           const atm = eCtx.createRadialGradient(cx, cy, R * 0.88, cx, cy, R * 1.24);
@@ -3489,7 +3659,7 @@
             eCtx.stroke();
           }
 
-          // Continents
+          // Continents with realistic biome colors
           CONTINENTS.forEach((poly, idx) => {
             const isIndo = idx >= 6 && idx <= 10;
             const pts = poly.map(([la, lo]) => projSphere(la, lo, cx, cy, R, lonOffset));
@@ -3501,10 +3671,16 @@
               else eCtx.lineTo(p.x, p.y);
             });
             eCtx.closePath();
-            eCtx.fillStyle = isIndo ? "rgba(52, 211, 153, 0.88)" : "rgba(42, 148, 102, 0.86)";
+            let fill = "rgba(38, 126, 86, 0.90)";
+            let stroke = "rgba(134, 239, 172, 0.35)";
+            if (isIndo) { fill = "rgba(34, 197, 94, 0.94)"; stroke = "rgba(167, 243, 208, 0.8)"; }
+            else if (idx === 1) { fill = "rgba(104, 128, 72, 0.88)"; stroke = "rgba(217, 249, 157, 0.32)"; } // Africa savanna/Sahara
+            else if (idx === 3) { fill = "rgba(226, 236, 245, 0.88)"; stroke = "rgba(255, 255, 255, 0.45)"; } // Greenland ice
+            else if (idx === 5) { fill = "rgba(156, 108, 62, 0.90)"; stroke = "rgba(253, 230, 138, 0.35)"; } // Australia ochre desert
+            eCtx.fillStyle = fill;
             eCtx.fill();
-            eCtx.strokeStyle = isIndo ? "rgba(167, 243, 208, 0.65)" : "rgba(134, 239, 172, 0.35)";
-            eCtx.lineWidth = isIndo ? 1.1 : 0.7;
+            eCtx.strokeStyle = stroke;
+            eCtx.lineWidth = isIndo ? 1.2 : 0.7;
             eCtx.stroke();
           });
 
@@ -3582,7 +3758,6 @@
           eCtx.arc(cx, cy, R, 0, Math.PI * 2);
           eCtx.stroke();
 
-          if (!draggingG) lonOffset += opts.spinSpeed ?? 0.22;
           rafId = requestAnimationFrame(drawFrame);
         }
 
@@ -3595,38 +3770,73 @@
           stop() {
             running = false;
             if (rafId) cancelAnimationFrame(rafId);
+          },
+          zoomBy(factor) {
+            targetZoom = clamp(targetZoom * factor, 0.55, 2.35);
+          },
+          resetView() {
+            targetZoom = 1.0;
+            targetLon = initLon;
+            targetTilt = initTilt;
           }
         };
       }
 
-      const splashEarth = createEarthInstance("earthSplashCanvas", { startLon: -112, radiusRatio: 0.24, centerYRatio: 0.45, spinSpeed: 0.28 });
-      const saverEarth = createEarthInstance("earthSaverCanvas", { startLon: -115, radiusRatio: 0.28, centerYRatio: 0.44, spinSpeed: 0.16, interactive: true });
+      const splashEarth = createEarthInstance("earthSplashCanvas", { startLon: -112, radiusRatio: 0.30, centerYRatio: 0.48, spinSpeed: 0.22, interactive: true });
+      const saverEarth = createEarthInstance("earthSaverCanvas", { startLon: -115, radiusRatio: 0.30, centerYRatio: 0.47, spinSpeed: 0.16, interactive: true });
+
+      // Earth camera control buttons
+      document.getElementById("splashZoomIn").addEventListener("click", () => splashEarth.zoomBy(1.2));
+      document.getElementById("splashZoomOut").addEventListener("click", () => splashEarth.zoomBy(0.84));
+      document.getElementById("splashZoomReset").addEventListener("click", () => splashEarth.resetView());
+      document.getElementById("saverZoomIn").addEventListener("click", () => saverEarth.zoomBy(1.2));
+      document.getElementById("saverZoomOut").addEventListener("click", () => saverEarth.zoomBy(0.84));
+      document.getElementById("saverZoomReset").addEventListener("click", () => saverEarth.resetView());
 
       /* ===========================================================
-         5. SPLASH LOADING SEQUENCE
+         5. SPLASH LOADING SEQUENCE (DENGAN FITUR TAHAN LOADING 3D)
       =========================================================== */
       let splashTimer = null;
+      let holdBootFlag = false;
+      let bootReadyFlag = false;
+
       function closeSplash() {
         if (splashTimer) clearInterval(splashTimer);
+        holdBootFlag = false;
+        const holdBtn = document.getElementById("btnHoldBootScreen");
+        if (holdBtn) holdBtn.innerHTML = "&#9208; Tahan Loading (Eksplorasi 3D)";
         const ov = document.getElementById("splashOverlay");
         ov.classList.add("fade-out");
-        setTimeout(() => splashEarth.stop(), 600);
+        setTimeout(() => splashEarth.stop(), 620);
+      }
+
+      function toggleHoldBootScreen() {
+        holdBootFlag = !holdBootFlag;
+        const btn = document.getElementById("btnHoldBootScreen");
+        if (btn) btn.innerHTML = holdBootFlag ? "&#9654; Lanjutkan Masuk" : "&#9208; Tahan Loading (Eksplorasi 3D)";
+        if (!holdBootFlag && bootReadyFlag) closeSplash();
       }
 
       function runSplash() {
+        holdBootFlag = false;
+        bootReadyFlag = false;
+        const holdBtn = document.getElementById("btnHoldBootScreen");
+        if (holdBtn) holdBtn.innerHTML = "&#9208; Tahan Loading (Eksplorasi 3D)";
         const ov = document.getElementById("splashOverlay");
         ov.classList.remove("fade-out");
+        splashEarth.resetView();
         splashEarth.start();
         let pct = 0;
         const statusEl = document.getElementById("splashStatus");
         const pctEl = document.getElementById("splashPct");
         const barEl = document.getElementById("splashBar");
         const msgs = [
-          [0, "Menyiapkan mesin grafis 3D Bumi & gedung..."],
-          [28, "Memuat standar SNI 2847:2019 & SNI 1727:2020..."],
-          [58, "Menghubungkan kalender Masehi & Hijriyah..."],
-          [82, "Menyiapkan Asisten AI & visualisasi momen..."],
-          [100, "Siap digunakan!"]
+          [0, "Menginisialisasi Bumi 3D Nyata & atmosfer Fresnel…"],
+          [24, "Membangun grid struktur gedung & fondasi footplat…"],
+          [48, "Memuat standar SNI 2847:2019 & SNI 1727:2020…"],
+          [72, "Menghitung gaya gempa ekivalen SNI 1726:2019…"],
+          [90, "Menghubungkan kalender Masehi, Hijriyah & Asisten AI…"],
+          [100, "Siap — Selamat datang di StruktuRA 3D Pro!"]
         ];
         if (splashTimer) clearInterval(splashTimer);
         splashTimer = setInterval(() => {
@@ -3638,118 +3848,248 @@
           }
           if (pct >= 100) {
             clearInterval(splashTimer);
-            setTimeout(closeSplash, 380);
+            bootReadyFlag = true;
+            if (!holdBootFlag) setTimeout(closeSplash, 520);
           }
-        }, 105);
+        }, 120);
       }
 
+      document.getElementById("btnHoldBootScreen").addEventListener("click", toggleHoldBootScreen);
       document.getElementById("splashSkipBtn").addEventListener("click", closeSplash);
 
       /* ===========================================================
-         6. SCREENSAVER (BUMI 3D + KATA BIJAK + MOTIVASI + DOA)
+         6. SCREENSAVER (BUMI 3D + ORBIT MODUL + DOA/HIKMAH/MOTIVASI + TTS)
       =========================================================== */
       const SAVER_QUOTES = [
         {
-          type: "Doa Menuntut Ilmu",
+          cat: "motivasi",
+          type: "MOTIVASI REKAYASA",
+          arabic: "", latin: "",
+          text: "Bangunan yang kokoh tidak hanya berdiri karena beton dan baja, tetapi karena perhitungan yang jujur, ketelitian, dan niat menjaga keselamatan sesama.",
+          source: "Filosofi Rekayasa Struktur"
+        },
+        {
+          cat: "doa",
+          type: "DOA ILMU & AMAL",
+          arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا",
+          latin: "Allāhumma innī as-aluka 'ilman nāfi'an wa rizqan ṭayyiban wa 'amalan mutaqabbalā.",
+          text: "Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang halal lagi baik, dan amal pekerjaan yang diterima.",
+          source: "HR. Ibnu Majah"
+        },
+        {
+          cat: "hikmah",
+          type: "HIKMAH KESEIMBANGAN",
+          arabic: "", latin: "",
+          text: "Seperti rangka gedung yang mengalirkan beban dengan tenang ke fondasi, hidup pun menjadi kokoh saat kita bertumpu pada ilmu, kesabaran, dan keikhlasan.",
+          source: "Kearifan Teknik Sipil"
+        },
+        {
+          cat: "doa",
+          type: "DOA TAMBAHAN ILMU",
           arabic: "رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا",
           latin: "Rabbi zidnī 'ilman warzuqnī fahmā.",
           text: "Ya Tuhanku, tambahkanlah kepadaku ilmu pengetahuan dan berilah aku pemahaman yang baik.",
           source: "QS. Thaha: 114"
         },
         {
-          type: "Doa Kemudahan Urusan",
+          cat: "motivasi",
+          type: "MOTIVASI KARYA",
+          arabic: "", latin: "",
+          text: "Kualitas terbaik lahir saat tidak ada orang yang melihat. Periksa setiap angka, setiap sambungan tulangan, dan setiap keputusan dengan sepenuh hati.",
+          source: "Prinsip Profesional"
+        },
+        {
+          cat: "doa",
+          type: "DOA KELANCARAN URUSAN",
           arabic: "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي",
           latin: "Rabbisyrah lī shadrī wa yassir lī amrī.",
           text: "Ya Tuhanku, lapangkanlah dadaku dan mudahkanlah segala urusanku.",
           source: "QS. Thaha: 25–26"
         },
         {
-          type: "Motivasi Teknik",
-          arabic: "",
-          latin: "",
-          text: "Bangunan yang kokoh tidak hanya berdiri karena beton dan baja, tetapi karena perhitungan yang jujur, ketelitian, dan niat memberikan keselamatan bagi sesama.",
-          source: "Filosofi Rekayasa Struktur"
+          cat: "hikmah",
+          type: "ETIKA DATA & HITUNGAN",
+          arabic: "", latin: "",
+          text: "Struktur yang aman selalu bermula dari data yang jujur, bukan sekadar asumsi. Ketelitian hari ini adalah perlindungan untuk masa depan.",
+          source: "Etika Profesi Insinyur"
         },
         {
-          type: "Doa Kebaikan Dunia & Akhirat",
+          cat: "doa",
+          type: "DOA KEBAIKAN DUNIA & AKHIRAT",
           arabic: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
           latin: "Rabbanā ātinā fid-dunyā ḥasanah wa fil-ākhirati ḥasanah wa qinā 'adzāban-nār.",
           text: "Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, serta lindungilah kami dari siksa neraka.",
           source: "QS. Al-Baqarah: 201"
         },
         {
-          type: "Kata Bijak",
-          arabic: "",
-          latin: "",
+          cat: "motivasi",
+          type: "MOTIVASI HARIAN",
+          arabic: "", latin: "",
           text: "Setiap tantangan besar dapat diselesaikan ketika kita memecahnya menjadi bentang-bentang kecil yang terukur, selangkah demi selangkah.",
           source: "Inspirasi Harian"
         },
         {
-          type: "Doa Perlindungan & Keberkahan",
-          arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا",
-          latin: "Allāhumma innī as-aluka 'ilman nāfi'an wa rizqan ṭayyiban wa 'amalan mutaqabbalā.",
-          text: "Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang halal lagi baik, dan amal yang diterima.",
-          source: "HR. Ibnu Majah"
-        },
-        {
-          type: "Motivasi Karya",
-          arabic: "",
-          latin: "",
-          text: "Kualitas terbaik lahir saat tidak ada orang yang melihat. Periksa setiap angka, setiap sambungan, dan setiap keputusan dengan sepenuh hati.",
-          source: "Prinsip Profesional"
-        },
-        {
-          type: "Kata Bijak",
-          arabic: "",
-          latin: "",
+          cat: "hikmah",
+          type: "HIKMAH PEMBELAJARAN",
+          arabic: "", latin: "",
           text: "Jangan pernah lelah belajar; bumi ini terus berputar, ilmu terus berkembang, dan karya yang tulus akan selalu memberi manfaat.",
           source: "Renungan"
         }
       ];
 
+      const SS_ORBIT_MODULES = [
+        ["01 Ringkasan & Beban", () => { document.querySelector('.mtab-btn[data-mtab="summary"]')?.click(); }],
+        ["02 Desain Elemen SNI", () => { document.querySelector('.mtab-btn[data-mtab="elements"]')?.click(); }],
+        ["03 Diagram Gaya 2D", () => { document.querySelector('.mtab-btn[data-mtab="diagrams"]')?.click(); }],
+        ["04 Volume & RAB", () => { document.querySelector('.mtab-btn[data-mtab="boq"]')?.click(); }],
+        ["05 Run Analisis 3D", () => { runStructuralAnalysis(); }],
+        ["06 Peta DCR Heatmap", () => { document.querySelector('.vmode-btn[data-vmode="dcr"]')?.click(); }],
+        ["07 Chatbot Struktur AI", () => { toggleChatbot(true); }],
+        ["08 Panel Programmer", () => { openProgrammerModal(); }]
+      ];
+
       let saverIdx = 0;
-      let saverRotTimer = null;
+      let saverCat = "all";
+      let saverPaused = false;
+      let saverLeft = 8500;
+      let saverTickTimer = null;
+      let saverOrbitTimer = null;
       let saverOpen = false;
+      let idleTimer = null;
+      let snoozeUntil = 0;
+
+      function getFilteredQuotes() {
+        return saverCat === "all" ? SAVER_QUOTES : SAVER_QUOTES.filter((x) => x.cat === saverCat);
+      }
 
       function renderSaverQuote(idx) {
-        const q = SAVER_QUOTES[(idx + SAVER_QUOTES.length) % SAVER_QUOTES.length];
-        saverIdx = (idx + SAVER_QUOTES.length) % SAVER_QUOTES.length;
+        const list = getFilteredQuotes();
+        if (!list.length) return;
+        saverIdx = ((idx % list.length) + list.length) % list.length;
+        const q = list[saverIdx];
         const wrap = document.getElementById("saverQuoteWrap");
         wrap.classList.add("swapping");
         setTimeout(() => {
           document.getElementById("saverBadge").textContent = q.type;
           const arEl = document.getElementById("saverArabic");
           const latEl = document.getElementById("saverLatin");
-          arEl.textContent = q.arabic;
+          arEl.textContent = q.arabic || "";
           arEl.classList.toggle("hidden", !q.arabic);
-          latEl.textContent = q.latin;
+          latEl.textContent = q.latin || "";
           latEl.classList.toggle("hidden", !q.latin);
           document.getElementById("saverText").textContent = q.text;
           document.getElementById("saverSource").textContent = `— ${q.source}`;
+          document.getElementById("saverIdx").textContent = `${saverIdx + 1}/${list.length}`;
           wrap.classList.remove("swapping");
-        }, 200);
+        }, 180);
+      }
+
+      function spawnOrbitPill() {
+        if (!saverOpen) return;
+        const layer = document.getElementById("ssOrbitLayer");
+        if (!layer) return;
+        const item = SS_ORBIT_MODULES[Math.floor(Math.random() * SS_ORBIT_MODULES.length)];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "orbit-mod-btn";
+        btn.innerHTML = `<span>&#128752;</span><span>${item[0]}</span>`;
+        const angle = Math.floor(Math.random() * 360);
+        const minDim = Math.min(window.innerWidth, window.innerHeight);
+        const radius = Math.round(minDim * (0.28 + Math.random() * 0.14));
+        btn.style.setProperty("--angle", `${angle}deg`);
+        btn.style.setProperty("--radius", `${radius}px`);
+        btn.addEventListener("click", () => {
+          closeScreensaver();
+          item[1]();
+        });
+        layer.appendChild(btn);
+        setTimeout(() => btn.remove(), 9500);
+      }
+
+      function speakSaverQuote() {
+        const list = getFilteredQuotes();
+        const q = list[saverIdx];
+        if (!q || typeof speechSynthesis === "undefined") return;
+        try {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(q.text);
+          u.lang = "id-ID";
+          speechSynthesis.speak(u);
+        } catch (_) {}
       }
 
       function openScreensaver() {
         saverOpen = true;
+        saverPaused = false;
+        saverLeft = 8500;
+        document.getElementById("saverPauseBtn").textContent = "Jeda";
         renderSaverQuote(saverIdx);
         document.getElementById("screensaverOverlay").classList.remove("fade-out");
         saverEarth.start();
-        if (saverRotTimer) clearInterval(saverRotTimer);
-        saverRotTimer = setInterval(() => renderSaverQuote(saverIdx + 1), 8500);
+
+        if (saverTickTimer) clearInterval(saverTickTimer);
+        saverTickTimer = setInterval(() => {
+          if (saverPaused || !saverOpen) return;
+          saverLeft -= 100;
+          const bar = document.getElementById("ssBar");
+          if (bar) bar.style.width = `${clamp((1 - saverLeft / 8500) * 100, 0, 100)}%`;
+          if (saverLeft <= 0) {
+            saverLeft = 8500;
+            renderSaverQuote(saverIdx + 1);
+          }
+        }, 100);
+
+        if (saverOrbitTimer) clearInterval(saverOrbitTimer);
+        const layer = document.getElementById("ssOrbitLayer");
+        if (layer) layer.innerHTML = "";
+        spawnOrbitPill();
+        saverOrbitTimer = setInterval(spawnOrbitPill, 2200);
       }
 
       function closeScreensaver() {
         saverOpen = false;
         document.getElementById("screensaverOverlay").classList.add("fade-out");
-        if (saverRotTimer) clearInterval(saverRotTimer);
+        if (saverTickTimer) clearInterval(saverTickTimer);
+        if (saverOrbitTimer) clearInterval(saverOrbitTimer);
+        try { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); } catch (_) {}
+        snoozeUntil = Date.now() + 600000;
+        resetIdleTimer();
         setTimeout(() => { if (!saverOpen) saverEarth.stop(); }, 550);
       }
 
+      function resetIdleTimer() {
+        if (idleTimer) clearTimeout(idleTimer);
+        if (Date.now() < snoozeUntil) return;
+        idleTimer = setTimeout(() => {
+          const sp = document.getElementById("splashOverlay");
+          if (sp && sp.classList.contains("fade-out") && !saverOpen) openScreensaver();
+        }, 180000);
+      }
+
+      ["mousemove", "keydown", "touchstart", "scroll", "wheel", "click"].forEach((ev) => {
+        window.addEventListener(ev, resetIdleTimer, { passive: true });
+      });
+      resetIdleTimer();
+
       document.getElementById("fabScreensaver").addEventListener("click", openScreensaver);
       document.getElementById("saverCloseBtn").addEventListener("click", closeScreensaver);
-      document.getElementById("saverPrev").addEventListener("click", () => renderSaverQuote(saverIdx - 1));
-      document.getElementById("saverNext").addEventListener("click", () => renderSaverQuote(saverIdx + 1));
+      document.getElementById("saverPrev").addEventListener("click", () => { saverLeft = 8500; renderSaverQuote(saverIdx - 1); });
+      document.getElementById("saverNext").addEventListener("click", () => { saverLeft = 8500; renderSaverQuote(saverIdx + 1); });
+      document.getElementById("saverSpeak").addEventListener("click", speakSaverQuote);
+      document.getElementById("saverPauseBtn").addEventListener("click", (e) => {
+        saverPaused = !saverPaused;
+        e.currentTarget.textContent = saverPaused ? "Lanjut" : "Jeda";
+      });
+      document.querySelectorAll(".ss-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".ss-cat-btn").forEach((b) => b.classList.remove("on"));
+          btn.classList.add("on");
+          saverCat = btn.dataset.wcat;
+          saverIdx = 0;
+          saverLeft = 8500;
+          renderSaverQuote(0);
+        });
+      });
 
       /* ===========================================================
          7. SMART CHATBOT PINTAR (SVG VISUALS + WIKIPEDIA/GOOGLE/AI LINKS)
