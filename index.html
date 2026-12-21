@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StruktuRA 3D — Pemodelan & Kalkulator Struktur Gedung (SNI)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .canvas-wrap {
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    input[type="number"], select {
+      background: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.35rem 0.55rem;
+      font-size: 0.8125rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input[type="number"]:focus, select:focus {
+      border-color: var(--primary);
+    }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 9999px;
+    }
+    .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+    .tab-btn {
+      position: relative;
+      white-space: nowrap;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 11%, transparent);
+    }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0.5rem;
+      right: 0.5rem;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--primary);
+    }
+    .pill-toggle {
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .pill-toggle.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .status-badge-ok {
+      background: color-mix(in srgb, var(--success) 16%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 38%, transparent);
+    }
+    .status-badge-warn {
+      background: color-mix(in srgb, var(--warning) 18%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 42%, transparent);
+    }
+    .status-badge-err {
+      background: color-mix(in srgb, var(--error) 16%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur px-3 sm:px-5 py-2.5">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border)] bg-[var(--background)]">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="text-[var(--primary)]">
+            <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/>
+            <path d="M3 7l9 5 9-5"/>
+            <path d="M12 12v10"/>
+            <path d="M7.5 4.5l9 5" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-semibold tracking-tight truncate">StruktuRA 3D</h1>
+            <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">SNI 2847 · 1727 · 1726</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">Pemodelan & pra-rancangan struktur gedung beton bertulang</p>
+        </div>
+      </div>
+
+      <!-- Presets & Status -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 no-print">
+        <div class="flex items-center gap-1 overflow-x-auto scroll-thin max-w-full">
+          <button data-preset="rumah" class="preset-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] whitespace-nowrap">Rumah 2 Lt</button>
+          <button data-preset="ruko" class="preset-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] whitespace-nowrap">Ruko 3 Lt</button>
+          <button data-preset="kantor" class="preset-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] whitespace-nowrap">Kantor 5 Lt</button>
+          <button data-preset="apartemen" class="preset-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] whitespace-nowrap">Apt 8 Lt</button>
+        </div>
+        <div id="globalStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-medium tabular-nums status-badge-ok whitespace-nowrap">
+          AMAN · DCR 0.00
+        </div>
+        <button id="toggleSidebarMobile" class="lg:hidden px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium">
+          Parameter
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 grid grid-cols-1 lg:grid-cols-[330px_1fr] gap-3 sm:gap-4 items-start">
+
+    <!-- LEFT PARAMETER PANEL -->
+    <aside id="paramPanel" class="hidden lg:flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden lg:sticky lg:top-[72px] lg:max-h-[calc(100vh-88px)] no-print">
+      <!-- Panel Tabs -->
+      <div class="flex border-b border-[var(--border)] overflow-x-auto scroll-thin text-xs font-medium bg-[var(--card)]">
+        <button data-ptab="geo" class="ptab-btn tab-btn active flex-1 px-2.5 py-2.5 text-center text-[var(--muted-foreground)]">Geometri</button>
+        <button data-ptab="mat" class="ptab-btn tab-btn flex-1 px-2.5 py-2.5 text-center text-[var(--muted-foreground)]">Beban</button>
+        <button data-ptab="dim" class="ptab-btn tab-btn flex-1 px-2.5 py-2.5 text-center text-[var(--muted-foreground)]">Dimensi</button>
+        <button data-ptab="eq" class="ptab-btn tab-btn flex-1 px-2.5 py-2.5 text-center text-[var(--muted-foreground)]">Gempa</button>
+      </div>
+
+      <!-- Panel Body -->
+      <div class="p-3.5 space-y-3.5 overflow-y-auto scroll-thin flex-1">
+        <!-- TAB: GEOMETRI -->
+        <div id="ptab-geo" class="space-y-3">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-[var(--muted-foreground)]">Jumlah Lantai</span>
+              <span id="lbl-nFloors" class="font-mono font-medium tabular-nums">5 lantai</span>
+            </div>
+            <input id="in-nFloors" type="range" min="1" max="12" step="1" value="5" class="w-full" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Bentang Arah X</span>
+              <div class="flex items-center gap-1">
+                <input id="in-bayX" type="number" min="1" max="6" step="1" value="4" class="w-full tabular-nums" />
+                <span class="text-xs text-[var(--muted-foreground)]">bh</span>
+              </div>
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Lebar Lx (m)</span>
+              <input id="in-Lx" type="number" min="3" max="9" step="0.5" value="6" class="w-full tabular-nums" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Bentang Arah Y</span>
+              <div class="flex items-center gap-1">
+                <input id="in-bayY" type="number" min="1" max="6" step="1" value="3" class="w-full tabular-nums" />
+                <span class="text-xs text-[var(--muted-foreground)]">bh</span>
+              </div>
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Lebar Ly (m)</span>
+              <input id="in-Ly" type="number" min="3" max="9" step="0.5" value="5" class="w-full tabular-nums" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Tinggi Lt. Dasar (m)</span>
+              <input id="in-hGround" type="number" min="2.8" max="6.0" step="0.2" value="4.2" class="w-full tabular-nums" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Tinggi Tipikal (m)</span>
+              <input id="in-hFloor" type="number" min="2.8" max="5.0" step="0.2" value="3.6" class="w-full tabular-nums" />
+            </label>
+          </div>
+
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 text-xs space-y-1">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Denah Bangunan</span>
+              <span id="meta-footprint" class="font-mono tabular-nums font-medium">24.0 × 15.0 m</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Luas per Lantai</span>
+              <span id="meta-floorArea" class="font-mono tabular-nums font-medium">360.0 m²</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Total Luas Lantai</span>
+              <span id="meta-totalArea" class="font-mono tabular-nums font-medium">1,800.0 m²</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Tinggi Total (H)</span>
+              <span id="meta-height" class="font-mono tabular-nums font-medium">18.6 m</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Jumlah Kolom / Lt</span>
+              <span id="meta-colCount" class="font-mono tabular-nums font-medium">20 kolom</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: MATERIAL & BEBAN -->
+        <div id="ptab-mat" class="space-y-3 hidden">
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Mutu Beton f'c</span>
+              <select id="in-fc" class="w-full">
+                <option value="20">20 MPa (K-250)</option>
+                <option value="25">25 MPa (K-300)</option>
+                <option value="30" selected>30 MPa (K-350)</option>
+                <option value="35">35 MPa (K-400)</option>
+                <option value="40">40 MPa (K-450)</option>
+              </select>
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Mutu Baja fy</span>
+              <select id="in-fy" class="w-full">
+                <option value="280">280 MPa (BJTP)</option>
+                <option value="420" selected>420 MPa (BJTS)</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="space-y-1 block">
+            <span class="text-xs text-[var(--muted-foreground)]">Fungsi Bangunan (SNI 1727:2020)</span>
+            <select id="in-occupancy" class="w-full">
+              <option value="1.92">Hunian / Rumah Tinggal (1.92 kN/m²)</option>
+              <option value="2.40" selected>Kantor / Ruang Kerja (2.40 kN/m²)</option>
+              <option value="2.87">Koridor / Area Publik (2.87 kN/m²)</option>
+              <option value="4.79">Ritel / Pertokoan Lt. 1 (4.79 kN/m²)</option>
+              <option value="1.92">Sekolah / Ruang Kelas (1.92 kN/m²)</option>
+              <option value="2.50">Parkir Kendaraan Ringan (2.50 kN/m²)</option>
+            </select>
+          </label>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Beban Hidup L (kN/m²)</span>
+              <input id="in-qL" type="number" min="0.5" max="12" step="0.1" value="2.4" class="w-full tabular-nums" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Beban SDL (kN/m²)</span>
+              <input id="in-qSDL" type="number" min="0.2" max="5" step="0.1" value="1.4" class="w-full tabular-nums" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Dinding (kN/m)</span>
+              <input id="in-qWall" type="number" min="0" max="15" step="0.5" value="4.5" class="w-full tabular-nums" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Beban Atap Lr (kN/m²)</span>
+              <input id="in-qLr" type="number" min="0.5" max="3" step="0.1" value="0.96" class="w-full tabular-nums" />
+            </label>
+          </div>
+
+          <label class="space-y-1 block">
+            <span class="text-xs text-[var(--muted-foreground)]">Daya Dukung Tanah Ijin q_all (kPa)</span>
+            <input id="in-qAllow" type="number" min="60" max="600" step="10" value="180" class="w-full tabular-nums" />
+          </label>
+
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 text-xs space-y-1">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Modulus Elastisitas Ec</span>
+              <span id="meta-Ec" class="font-mono tabular-nums font-medium">25,743 MPa</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Faktor Beta-1 (β1)</span>
+              <span id="meta-beta1" class="font-mono tabular-nums font-medium">0.836</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Berat Jenis Beton (γc)</span>
+              <span class="font-mono tabular-nums font-medium">24.0 kN/m³</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: DIMENSI ELEMEN -->
+        <div id="ptab-dim" class="space-y-3 hidden">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <div>
+              <div class="text-xs font-medium">Auto-Sizing SNI</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Hitung dimensi awal otomatis</div>
+            </div>
+            <button id="btnAutoSize" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+              Terapkan
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--foreground)]">Balok Induk (mm)</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="space-y-1 block">
+                <span class="text-xs text-[var(--muted-foreground)]">Lebar b</span>
+                <input id="in-bBeam" type="number" min="150" max="800" step="50" value="300" class="w-full tabular-nums" />
+              </label>
+              <label class="space-y-1 block">
+                <span class="text-xs text-[var(--muted-foreground)]">Tinggi h</span>
+                <input id="in-hBeam" type="number" min="250" max="1200" step="50" value="500" class="w-full tabular-nums" />
+              </label>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--foreground)]">Kolom Utama (mm)</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="space-y-1 block">
+                <span class="text-xs text-[var(--muted-foreground)]">Sisi b</span>
+                <input id="in-bCol" type="number" min="200" max="1400" step="50" value="500" class="w-full tabular-nums" />
+              </label>
+              <label class="space-y-1 block">
+                <span class="text-xs text-[var(--muted-foreground)]">Sisi h</span>
+                <input id="in-hCol" type="number" min="200" max="1400" step="50" value="500" class="w-full tabular-nums" />
+              </label>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--foreground)]">Pelat Lantai (mm)</div>
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Tebal Pelat t</span>
+              <input id="in-tSlab" type="number" min="100" max="300" step="10" value="140" class="w-full tabular-nums" />
+            </label>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--foreground)]">Fondasi Footplat (mm)</div>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="space-y-1 block">
+                <span class="text-xs text-[var(--muted-foreground)]">Lebar B</span>
+                <input id="in-Bfoot" type="number" min="800" max="5000" step="100" value="2400" class="w-full tabular-nums" />
+              </label>
+              <label class="space-y-1 block">
+                <span class="text-xs text-[var(--muted-foreground)]">Panjang L</span>
+                <input id="in-Lfoot" type="number" min="800" max="5000" step="100" value="2400" class="w-full tabular-nums" />
+              </label>
+              <label class="space-y-1 block">
+                <span class="text-xs text-[var(--muted-foreground)]">Tebal t</span>
+                <input id="in-tFoot" type="number" min="200" max="1200" step="50" value="500" class="w-full tabular-nums" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: GEMPA -->
+        <div id="ptab-eq" class="space-y-3 hidden">
+          <label class="space-y-1 block">
+            <span class="text-xs text-[var(--muted-foreground)]">Preset Kota / Zona Gempa (SNI 1726)</span>
+            <select id="in-city" class="w-full">
+              <option value="0.72,0.43" selected>Jakarta — Sedang (SDS 0.72, SD1 0.43)</option>
+              <option value="1.05,0.62">Bandung — Tinggi (SDS 1.05, SD1 0.62)</option>
+              <option value="0.98,0.58">Yogyakarta — Tinggi (SDS 0.98, SD1 0.58)</option>
+              <option value="0.68,0.40">Surabaya — Sedang (SDS 0.68, SD1 0.40)</option>
+              <option value="0.60,0.36">Medan — Sedang (SDS 0.60, SD1 0.36)</option>
+              <option value="0.40,0.24">Makassar — Rendah (SDS 0.40, SD1 0.24)</option>
+              <option value="0.22,0.14">Pontianak — Sangat Rendah (SDS 0.22)</option>
+            </select>
+          </label>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">SDS (g)</span>
+              <input id="in-SDS" type="number" min="0.1" max="1.6" step="0.02" value="0.72" class="w-full tabular-nums" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">SD1 (g)</span>
+              <input id="in-SD1" type="number" min="0.05" max="1.0" step="0.02" value="0.43" class="w-full tabular-nums" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Sistem Rangka (R)</span>
+              <select id="in-R" class="w-full">
+                <option value="8" selected>SRPMK (R = 8)</option>
+                <option value="5">SRPMM (R = 5)</option>
+                <option value="3">SRPMB (R = 3)</option>
+              </select>
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-xs text-[var(--muted-foreground)]">Keutamaan (Ie)</span>
+              <select id="in-Ie" class="w-full">
+                <option value="1.0" selected>I/II Normal (1.0)</option>
+                <option value="1.25">III Fasum (1.25)</option>
+                <option value="1.5">IV Kritis/RS (1.5)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 text-xs space-y-1">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Periode Fundamental Ta</span>
+              <span id="meta-Ta" class="font-mono tabular-nums font-medium">0.65 dtk</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Koefisien Seismik Cs</span>
+              <span id="meta-Cs" class="font-mono tabular-nums font-medium">0.082</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Eksponen Distribusi k</span>
+              <span id="meta-k" class="font-mono tabular-nums font-medium">1.08</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Gaya Geser Dasar V</span>
+              <span id="meta-Vbase" class="font-mono tabular-nums font-medium">1,540 kN</span>
+            </div>
+          </div>
+
+          <div class="text-xs text-[var(--muted-foreground)] leading-relaxed p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            Nilai SDS/SD1 menggunakan estimasi spektrum kelas tanah sedang (SD). Untuk dokumen DED, verifikasi dengan Peta Gempa Resmi Puskim PUPR (RSA Cipta Karya).
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Footer Disclaimer -->
+      <div class="px-3.5 py-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] bg-[var(--background)]/50">
+        Pra-rancangan estimasi · Wajib diverifikasi tenaga ahli berlisensi (SKA/HAKI).
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE: 3D VIEWPORT + ANALYSIS DECK -->
+    <div class="space-y-3 sm:space-y-4 min-w-0">
+
+      <!-- 3D VIEWPORT CARD -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+        <!-- Viewport Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border)] bg-[var(--card)] text-xs no-print">
+          <!-- Display Modes -->
+          <div class="flex items-center gap-1 overflow-x-auto scroll-thin">
+            <button data-vmode="solid" class="vmode-btn pill-toggle active px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] font-medium">Solid</button>
+            <button data-vmode="xray" class="vmode-btn pill-toggle px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] font-medium">Transparan</button>
+            <button data-vmode="wire" class="vmode-btn pill-toggle px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] font-medium">Wireframe</button>
+            <button data-vmode="dcr" class="vmode-btn pill-toggle px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] font-medium">Peta DCR</button>
+          </div>
+
+          <!-- Camera Views -->
+          <div class="flex items-center gap-1 overflow-x-auto scroll-thin">
+            <button data-cam="iso" class="cam-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Iso</button>
+            <button data-cam="front" class="cam-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Depan</button>
+            <button data-cam="side" class="cam-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Samping</button>
+            <button data-cam="top" class="cam-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Denah</button>
+            <button id="btnToggleQuake" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium flex items-center gap-1">
+              <span id="quakeDot" class="inline-block w-2 h-2 rounded-full bg-[var(--muted-foreground)]"></span>
+              Simulasi Gempa
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="canvas-wrap w-full h-[360px] sm:h-[470px] lg:h-[510px] bg-[var(--background)] relative">
+          <canvas id="viewport3d" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+          <!-- Top-left Hint Overlay -->
+          <div class="pointer-events-none absolute top-2.5 left-3 flex flex-col gap-1 text-xs">
+            <div class="px-2 py-1 rounded-md bg-[var(--card)]/85 border border-[var(--border)] text-[var(--muted-foreground)] backdrop-blur-sm">
+              Seret: putar · Scroll: zoom · Klik elemen: inspeksi
+            </div>
+          </div>
+
+          <!-- Top-right Floor Slicer Overlay -->
+          <div class="absolute top-2.5 right-3 bg-[var(--card)]/90 border border-[var(--border)] rounded-lg px-2.5 py-1.5 backdrop-blur-sm flex items-center gap-2 text-xs no-print">
+            <span class="text-[var(--muted-foreground)] whitespace-nowrap">Potong Lt:</span>
+            <input id="sliceFloor" type="range" min="0" max="5" step="1" value="5" class="w-16 sm:w-24" />
+            <span id="lbl-sliceFloor" class="font-mono font-medium tabular-nums whitespace-nowrap">Semua</span>
+          </div>
+
+          <!-- Selected Element Floating Inspector -->
+          <div id="elementInspector" class="hidden absolute bottom-3 left-3 right-3 sm:right-auto sm:w-[310px] bg-[var(--card)]/95 border border-[var(--border)] rounded-lg p-3 backdrop-blur-md shadow-lg text-xs">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <div>
+                <div id="insp-title" class="font-semibold text-[var(--foreground)]">Kolom K1 (As B-2)</div>
+                <div id="insp-sub" class="text-[var(--muted-foreground)]">Lantai 1 · Elevasi +0.00 s/d +4.20 m</div>
+              </div>
+              <button id="inspClose" class="px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+            </div>
+            <div id="insp-body" class="grid grid-cols-2 gap-x-3 gap-y-1 tabular-nums"></div>
+          </div>
+
+          <!-- Legend for DCR mode -->
+          <div id="dcrLegend" class="hidden absolute bottom-3 right-3 bg-[var(--card)]/90 border border-[var(--border)] rounded-lg px-2.5 py-2 text-xs backdrop-blur-sm">
+            <div class="font-medium mb-1">Rasio Kapasitas (DCR)</div>
+            <div class="flex items-center gap-2.5">
+              <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm" style="background: var(--success)"></i>&le;0.75</span>
+              <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm" style="background: var(--warning)"></i>0.75–1.0</span>
+              <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm" style="background: var(--error)"></i>&gt;1.0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Viewport Layer Toggles Bottom Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-t border-[var(--border)] bg-[var(--card)] text-xs no-print">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[var(--muted-foreground)] mr-1">Layer:</span>
+            <button data-layer="slab" class="layer-btn pill-toggle active px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Pelat</button>
+            <button data-layer="beam" class="layer-btn pill-toggle active px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Balok</button>
+            <button data-layer="column" class="layer-btn pill-toggle active px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Kolom</button>
+            <button data-layer="footing" class="layer-btn pill-toggle active px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Fondasi</button>
+            <button data-layer="grid" class="layer-btn pill-toggle active px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">As Grid</button>
+            <button data-layer="quake" class="layer-btn pill-toggle active px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Panah Gempa</button>
+          </div>
+          <div id="vp-stats" class="font-mono text-[var(--muted-foreground)] tabular-nums">
+            20 Kolom · 155 Balok · 60 Panel Pelat
+          </div>
+        </div>
+      </section>
+
+      <!-- ENGINEERING OUTPUT DECK -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <!-- Main Deck Tabs -->
+        <div class="flex items-center justify-between border-b border-[var(--border)] px-2 sm:px-3 overflow-x-auto scroll-thin no-print">
+          <div class="flex items-center text-xs sm:text-sm font-medium">
+            <button data-mtab="summary" class="mtab-btn tab-btn active px-3 py-3 text-[var(--muted-foreground)]">Ringkasan & Beban</button>
+            <button data-mtab="elements" class="mtab-btn tab-btn px-3 py-3 text-[var(--muted-foreground)]">Desain Elemen (SNI)</button>
+            <button data-mtab="diagrams" class="mtab-btn tab-btn px-3 py-3 text-[var(--muted-foreground)]">Diagram Gaya</button>
+            <button data-mtab="boq" class="mtab-btn tab-btn px-3 py-3 text-[var(--muted-foreground)]">Volume & RAB</button>
+          </div>
+          <button id="btnPrint" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs hover:border-[var(--primary)] shrink-0 ml-2">
+            Cetak Laporan
+          </button>
+        </div>
+
+        <div class="p-3.5 sm:p-5">
+          <!-- TAB 1: RINGKASAN & BEBAN -->
+          <div id="mtab-summary" class="space-y-4">
+            <!-- KPI Row -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+              <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Berat Seismik Total (W)</div>
+                <div id="kpi-W" class="text-lg sm:text-xl font-semibold tabular-nums mt-0.5">—</div>
+                <div id="kpi-Wsub" class="text-xs text-[var(--muted-foreground)] mt-0.5">—</div>
+              </div>
+              <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Geser Dasar Gempa (V)</div>
+                <div id="kpi-V" class="text-lg sm:text-xl font-semibold tabular-nums mt-0.5">—</div>
+                <div id="kpi-Vsub" class="text-xs text-[var(--muted-foreground)] mt-0.5">—</div>
+              </div>
+              <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Volume Beton Total</div>
+                <div id="kpi-conc" class="text-lg sm:text-xl font-semibold tabular-nums mt-0.5">—</div>
+                <div id="kpi-concSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">—</div>
+              </div>
+              <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Estimasi Baja Tulangan</div>
+                <div id="kpi-steel" class="text-lg sm:text-xl font-semibold tabular-nums mt-0.5">—</div>
+                <div id="kpi-steelSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">—</div>
+              </div>
+            </div>
+
+            <!-- Status Matrix of 4 Elements -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3" id="elementSummaryCards"></div>
+
+            <!-- Floor Seismic Table -->
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-semibold">Distribusi Berat & Gaya Gempa per Lantai (SNI 1726:2019)</h2>
+                <span class="text-xs text-[var(--muted-foreground)]">Metode Gaya Lateral Ekivalen (Arah X/Y)</span>
+              </div>
+              <div class="overflow-x-auto scroll-thin border border-[var(--border)] rounded-lg">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead class="bg-[var(--background)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                    <tr>
+                      <th class="px-3 py-2 font-medium">Lantai</th>
+                      <th class="px-3 py-2 font-medium text-right">Elevasi hx (m)</th>
+                      <th class="px-3 py-2 font-medium text-right">Berat wx (kN)</th>
+                      <th class="px-3 py-2 font-medium text-right">wx·hx^k</th>
+                      <th class="px-3 py-2 font-medium text-right">Rasio Cvx</th>
+                      <th class="px-3 py-2 font-medium text-right">Gaya Fx (kN)</th>
+                      <th class="px-3 py-2 font-medium text-right">Geser Tingkat Vx (kN)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="floorTableBody" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: DESAIN ELEMEN (SNI) -->
+          <div id="mtab-elements" class="hidden space-y-4">
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4" id="elementDesignGrid"></div>
+          </div>
+
+          <!-- TAB 3: DIAGRAM GAYA -->
+          <div id="mtab-diagrams" class="hidden space-y-4">
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              <!-- BMD / SFD Beam -->
+              <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 class="text-sm font-semibold">Diagram Momen (BMD) & Geser (SFD) — Balok Induk</h2>
+                    <p class="text-xs text-[var(--muted-foreground)]" id="bmdSubtitle">Bentang kritis — beban merata terfaktor</p>
+                  </div>
+                </div>
+                <div id="svgBmdWrap" class="w-full overflow-x-auto"></div>
+              </div>
+
+              <!-- Lateral Seismic Profile -->
+              <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2.5">
+                <div>
+                  <h2 class="text-sm font-semibold">Profil Gaya Lateral Gempa (Fx) & Geser Tingkat (Vx)</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]" id="eqChartSubtitle">Distribusi vertikal berdasarkan SNI 1726:2019</p>
+                </div>
+                <div id="svgEqWrap" class="w-full overflow-x-auto"></div>
+              </div>
+            </div>
+
+            <!-- Concrete Volume Breakdown Bar -->
+            <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2.5">
+              <div>
+                <h2 class="text-sm font-semibold">Proporsi Volume Beton & Pembesian per Elemen</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Kontribusi fondasi, kolom, balok, dan pelat terhadap total struktur</p>
+              </div>
+              <div id="svgVolWrap" class="w-full overflow-x-auto"></div>
+            </div>
+          </div>
+
+          <!-- TAB 4: VOLUME & RAB -->
+          <div id="mtab-boq" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-semibold">Estimasi Volume Pekerjaan & RAB Struktur Kasar</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Harga satuan dapat disesuaikan untuk estimasi biaya lokal</p>
+              </div>
+              <button id="btnExportCsv" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:border-[var(--primary)]">
+                Ekspor CSV
+              </button>
+            </div>
+
+            <!-- Editable Unit Prices -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs">
+              <label class="space-y-1 block">
+                <span class="text-[var(--muted-foreground)]">Harga Beton Ready-Mix (Rp/m³)</span>
+                <input id="price-conc" type="number" min="500000" max="5000000" step="50000" value="1150000" class="w-full tabular-nums" />
+              </label>
+              <label class="space-y-1 block">
+                <span class="text-[var(--muted-foreground)]">Harga Baja Tulangan Terpasang (Rp/kg)</span>
+                <input id="price-steel" type="number" min="8000" max="40000" step="500" value="16500" class="w-full tabular-nums" />
+              </label>
+              <label class="space-y-1 block">
+                <span class="text-[var(--muted-foreground)]">Harga Bekisting (Rp/m²)</span>
+                <input id="price-form" type="number" min="80000" max="600000" step="10000" value="225000" class="w-full tabular-nums" />
+              </label>
+            </div>
+
+            <div class="overflow-x-auto scroll-thin border border-[var(--border)] rounded-lg">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-[var(--background)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                  <tr>
+                    <th class="px-3 py-2 font-medium">Elemen Struktur</th>
+                    <th class="px-3 py-2 font-medium text-right">Beton (m³)</th>
+                    <th class="px-3 py-2 font-medium text-right">Besi (kg)</th>
+                    <th class="px-3 py-2 font-medium text-right">Bekisting (m²)</th>
+                    <th class="px-3 py-2 font-medium text-right">Subtotal (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody id="boqTableBody" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
+                <tfoot id="boqTableFoot" class="bg-[var(--background)] font-semibold border-t border-[var(--border)] tabular-nums"></tfoot>
+              </table>
+            </div>
+
+            <div id="costPerM2Box" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ===========================================================
+         STATE & PRESETS
+      =========================================================== */
+      const PRESETS = {
+        rumah: {
+          nFloors: 2, bayX: 3, Lx: 4.0, bayY: 2, Ly: 4.0,
+          hGround: 3.6, hFloor: 3.4,
+          fc: 25, fy: 420, qL: 1.92, qSDL: 1.2, qWall: 4.0, qLr: 0.96, qAllow: 140,
+          bBeam: 200, hBeam: 350, bCol: 300, hCol: 300, tSlab: 120,
+          Bfoot: 1800, Lfoot: 1800, tFoot: 400,
+          SDS: 0.72, SD1: 0.43, R: 8, Ie: 1.0, occupancy: "1.92"
+        },
+        ruko: {
+          nFloors: 3, bayX: 3, Lx: 4.5, bayY: 3, Ly: 4.5,
+          hGround: 4.0, hFloor: 3.6,
+          fc: 25, fy: 420, qL: 3.5, qSDL: 1.4, qWall: 5.5, qLr: 0.96, qAllow: 180,
+          bBeam: 250, hBeam: 400, bCol: 400, hCol: 400, tSlab: 130,
+          Bfoot: 2400, Lfoot: 2400, tFoot: 550,
+          SDS: 0.72, SD1: 0.43, R: 8, Ie: 1.0, occupancy: "4.79"
+        },
+        kantor: {
+          nFloors: 5, bayX: 4, Lx: 6.0, bayY: 3, Ly: 5.0,
+          hGround: 4.2, hFloor: 3.6,
+          fc: 30, fy: 420, qL: 2.4, qSDL: 1.4, qWall: 4.5, qLr: 0.96, qAllow: 240,
+          bBeam: 300, hBeam: 500, bCol: 500, hCol: 500, tSlab: 140,
+          Bfoot: 3200, Lfoot: 3200, tFoot: 700,
+          SDS: 0.72, SD1: 0.43, R: 8, Ie: 1.0, occupancy: "2.40"
+        },
+        apartemen: {
+          nFloors: 8, bayX: 5, Lx: 6.0, bayY: 3, Ly: 5.5,
+          hGround: 4.5, hFloor: 3.2,
+          fc: 35, fy: 420, qL: 1.92, qSDL: 1.5, qWall: 3.5, qLr: 0.96, qAllow: 320,
+          bBeam: 350, hBeam: 550, bCol: 700, hCol: 700, tSlab: 150,
+          Bfoot: 3600, Lfoot: 3600, tFoot: 800,
+          SDS: 0.98, SD1: 0.58, R: 8, Ie: 1.0, occupancy: "1.92"
+        }
+      };
+
+      const state = {
+        ...PRESETS.kantor,
+        wc: 24.0,
+        priceConc: 1150000,
+        priceSteel: 16500,
+        priceForm: 225000,
+        viewMode: "solid",
+        layers: { slab: true, beam: true, column: true, footing: true, grid: true, quake: true },
+        sliceFloor: 5,
+        quakeActive: false,
+        selectedEl: null,
+        hoveredEl: null
+      };
+
+      const cam = {
+        yaw: -0.68,
+        pitch: 0.46,
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        targetYaw: -0.68,
+        targetPitch: 0.46
+      };
+
+      let calcResult = null;
+      let hitPrimitives = [];
+      let animFrameId = null;
+      let quakePhase = 0;
+
+      /* ===========================================================
+         FORMAT HELPERS
+      =========================================================== */
+      const fmt = (n, d = 0) => Number(n).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+      const fmtRp = (n) => "Rp " + Math.round(n).toLocaleString("id-ID");
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const ceilStep = (v, step) => Math.ceil(v / step) * step;
+      const floorStep = (v, step) => Math.floor(v / step) * step;
+
+      function statusOf(dcr) {
+        if (dcr <= 0.78) return { key: "ok", label: "AMAN", cls: "status-badge-ok" };
+        if (dcr <= 1.0) return { key: "warn", label: "WASPADA", cls: "status-badge-warn" };
+        return { key: "err", label: "OVERSTRESS", cls: "status-badge-err" };
+      }
+
+      /* ===========================================================
+         ENGINEERING CALCULATIONS (SNI 2847:2019, 1727:2020, 1726:2019)
+      =========================================================== */
+      function computeAll(s) {
+        const fc = s.fc;
+        const fy = s.fy;
+        const wc = s.wc;
+        const Ec = 4700 * Math.sqrt(fc);
+        const beta1 = fc <= 28 ? 0.85 : Math.max(0.65, 0.85 - (0.05 * (fc - 28)) / 7);
+
+        const totalX = s.bayX * s.Lx;
+        const totalY = s.bayY * s.Ly;
+        const floorArea = totalX * totalY;
+        const totalArea = floorArea * s.nFloors;
+        const nColX = s.bayX + 1;
+        const nColY = s.bayY + 1;
+        const colsPerFloor = nColX * nColY;
+        const beamXCountPerFloor = s.bayX * nColY;
+        const beamYCountPerFloor = s.bayY * nColX;
+        const slabPanelCountPerFloor = s.bayX * s.bayY;
+
+        const elev = [0];
+        for (let i = 1; i <= s.nFloors; i++) {
+          elev.push(elev[i - 1] + (i === 1 ? s.hGround : s.hFloor));
+        }
+        const totalH = elev[s.nFloors];
+
+        // Dimensions in meters
+        const bBm = s.bBeam / 1000;
+        const hBm = s.hBeam / 1000;
+        const bCm = s.bCol / 1000;
+        const hCm = s.hCol / 1000;
+        const tSm = s.tSlab / 1000;
+        const Bfm = s.Bfoot / 1000;
+        const Lfm = s.Lfoot / 1000;
+        const tfm = s.tFoot / 1000;
+
+        // Slab self-weight & loads (kN/m²)
+        const qSwSlab = tSm * wc;
+        const qD_slab_typ = qSwSlab + s.qSDL;
+        const qD_slab_roof = qSwSlab + s.qSDL * 0.7;
+
+        // Exact beam lengths & total per floor
+        const totalBeamLenX = beamXCountPerFloor * s.Lx;
+        const totalBeamLenY = beamYCountPerFloor * s.Ly;
+        const totalBeamLenPerFloor = totalBeamLenX + totalBeamLenY;
+
+        // Volumes per floor (net stem for beam below slab)
+        const vSlabPerFloor = floorArea * tSm;
+        const vBeamPerFloor = totalBeamLenPerFloor * bBm * Math.max(0.05, hBm - tSm);
+
+        // Floor seismic weights
+        const floorWeights = [];
+        let W_total = 0;
+        let W_col_total = 0;
+        let W_slab_total = 0;
+        let W_beam_total = 0;
+        let W_wall_total = 0;
+        let L_total_load = 0;
+
+        for (let i = 1; i <= s.nFloors; i++) {
+          const isRoof = i === s.nFloors;
+          const hBelow = i === 1 ? s.hGround : s.hFloor;
+          const hAbove = isRoof ? 0 : s.hFloor;
+          const hTrib = 0.5 * (hBelow + hAbove);
+
+          const wSlab = vSlabPerFloor * wc;
+          const wSDL = floorArea * (isRoof ? s.qSDL * 0.7 : s.qSDL);
+          const wBeam = vBeamPerFloor * wc;
+          const wCol = colsPerFloor * bCm * hCm * hTrib * wc;
+          const wWall = isRoof ? 0 : totalBeamLenPerFloor * s.qWall;
+          const wx = wSlab + wSDL + wBeam + wCol + wWall;
+
+          const lx = floorArea * (isRoof ? s.qLr : s.qL);
+
+          W_slab_total += wSlab;
+          W_beam_total += wBeam;
+          W_col_total += wCol;
+          W_wall_total += wWall;
+          W_total += wx;
+          L_total_load += lx;
+
+          floorWeights.push({
+            floor: i,
+            isRoof,
+            hx: elev[i],
+            wx,
+            wLive: lx
+          });
+        }
+
+        // Seismic Equivalent Lateral Force (SNI 1726:2019)
+        const Ta = 0.0466 * Math.pow(totalH, 0.9);
+        const R_over_Ie = s.R / s.Ie;
+        const Cs_raw = s.SDS / R_over_Ie;
+        const Cs_max = s.SD1 / (Math.max(0.05, Ta) * R_over_Ie);
+        const Cs_min = Math.max(0.044 * s.SDS * s.Ie, 0.01);
+        const Cs = clamp(Math.min(Cs_raw, Cs_max), Cs_min, 2.0);
+        const Vbase = Cs * W_total;
+
+        let kExp = 1.0;
+        if (Ta > 0.5 && Ta < 2.5) kExp = 1 + (Ta - 0.5) / 2;
+        else if (Ta >= 2.5) kExp = 2.0;
+
+        let sumWhk = 0;
+        floorWeights.forEach((fw) => {
+          fw.whk = fw.wx * Math.pow(fw.hx, kExp);
+          sumWhk += fw.whk;
+        });
+
+        let runningShear = 0;
+        let overturningMoment = 0;
+        for (let i = floorWeights.length - 1; i >= 0; i--) {
+          const fw = floorWeights[i];
+          fw.Cvx = sumWhk > 0 ? fw.whk / sumWhk : 0;
+          fw.Fx = fw.Cvx * Vbase;
+          runningShear += fw.Fx;
+          fw.Vx = runningShear;
+          overturningMoment += fw.Fx * fw.hx;
+        }
+
+        // ---------------------------------------------------------
+        // 1. SLAB DESIGN (SNI 2847:2019)
+        // ---------------------------------------------------------
+        const Ls = Math.min(s.Lx, s.Ly);
+        const Ll = Math.max(s.Lx, s.Ly);
+        const betaSpan = Ll / Ls;
+        const isOneWay = betaSpan > 2.0;
+        const slabLn = Math.max(1.0, Ls - Math.min(bCm, hCm));
+        const tSlabMin = isOneWay
+          ? Math.max(90, (slabLn * 1000) / 24)
+          : Math.max(90, (slabLn * 1000 * (0.8 + fy / 1400)) / (36 + 9 * betaSpan));
+
+        const qu_slab = Math.max(1.4 * qD_slab_typ, 1.2 * qD_slab_typ + 1.6 * s.qL);
+        const coeffSlab = isOneWay ? 0.10 : (0.036 + 0.012 * Math.min(betaSpan - 1, 1));
+        const Mu_slab = coeffSlab * qu_slab * Ls * Ls; // kNm per 1m width
+        const dSlab = Math.max(60, s.tSlab - 20 - 5);
+        const rhoMinSlab = fy >= 400 ? 0.0018 : 0.0020;
+        const AsMinSlab = rhoMinSlab * 1000 * s.tSlab;
+
+        const slabRn = (Mu_slab * 1e6) / (0.9 * 1000 * dSlab * dSlab);
+        const slabDisc = 1 - (2 * slabRn) / (0.85 * fc);
+        let AsReqSlab = slabDisc > 0
+          ? ((0.85 * fc) / fy) * (1 - Math.sqrt(slabDisc)) * 1000 * dSlab
+          : 9999;
+        AsReqSlab = Math.max(AsReqSlab, AsMinSlab);
+
+        // Pick rebar spacing D10 or D13
+        let slabDia = 10;
+        let slabSpace = 150;
+        const pickSlab = () => {
+          for (const dia of [10, 13]) {
+            const Ab = Math.PI * dia * dia / 4;
+            for (const sp of [200, 175, 150, 125, 100, 75]) {
+              const AsProv = (Ab * 1000) / sp;
+              if (AsProv >= AsReqSlab) return { dia, sp, AsProv };
+            }
+          }
+          const dia = 13, sp = 75;
+          return { dia, sp, AsProv: (Math.PI * dia * dia / 4 * 1000) / sp };
+        };
+        const slabBar = pickSlab();
+        slabDia = slabBar.dia;
+        slabSpace = slabBar.sp;
+        const aSlab = (slabBar.AsProv * fy) / (0.85 * fc * 1000);
+        const phiMnSlab = (0.9 * slabBar.AsProv * fy * (dSlab - aSlab / 2)) / 1e6;
+        const dcrSlabFlex = Mu_slab / Math.max(0.01, phiMnSlab);
+        const dcrSlabThick = tSlabMin / s.tSlab;
+        const dcrSlab = Math.max(dcrSlabFlex, dcrSlabThick);
+
+        const slabDesign = {
+          type: isOneWay ? "Satu Arah" : "Dua Arah",
+          Ls, Ll, betaSpan,
+          tSlab: s.tSlab, tSlabMin,
+          qu: qu_slab, Mu: Mu_slab,
+          d: dSlab,
+          AsReq: AsReqSlab, AsProv: slabBar.AsProv, AsMin: AsMinSlab,
+          dia: slabDia, spacing: slabSpace,
+          phiMn: phiMnSlab,
+          dcrFlex: dcrSlabFlex,
+          dcrThick: dcrSlabThick,
+          dcr: slabDisc <= 0 ? 1.5 : dcrSlab,
+          status: statusOf(slabDisc <= 0 ? 1.5 : dcrSlab)
+        };
+
+        // ---------------------------------------------------------
+        // 2. BEAM DESIGN (Governing interior main beam)
+        // ---------------------------------------------------------
+        // Yield-line equivalent uniform slab load on long & short span beams (2 sides for interior)
+        const dirLongIsX = s.Lx >= s.Ly;
+        const baysAlong = dirLongIsX ? s.bayX : s.bayY;
+        const baysPerp = dirLongIsX ? s.bayY : s.bayX;
+        const sideFactor = baysPerp > 1 ? 2 : 1; // interior beam gets 2 panels if >= 2 bays perp
+        const qEqFactor = isOneWay ? (0.5 * Ls) : ((Ls / 6) * (3 - Math.pow(Ls / Ll, 2)));
+        const qSlabOnBeam_D = sideFactor * qEqFactor * qD_slab_typ;
+        const qSlabOnBeam_L = sideFactor * qEqFactor * s.qL;
+
+        const qSwBeam = bBm * Math.max(0.05, hBm - tSm) * wc;
+        const qD_beam = qSlabOnBeam_D + qSwBeam + s.qWall;
+        const qL_beam = qSlabOnBeam_L;
+        const qu_beam = Math.max(1.4 * qD_beam, 1.2 * qD_beam + 1.6 * qL_beam);
+
+        const Lbeam = Ll;
+        const LnBeam = Math.max(1.5, Lbeam - (dirLongIsX ? hCm : bCm));
+        const divNeg = baysAlong === 1 ? 8 : (baysAlong === 2 ? 10 : 11);
+        const divPos = baysAlong === 1 ? 8 : 14;
+        const Mu_neg = (qu_beam * LnBeam * LnBeam) / divNeg;
+        const Mu_pos = (qu_beam * LnBeam * LnBeam) / divPos;
+        const Vu_beam = (baysAlong > 1 ? 1.15 : 1.0) * (qu_beam * LnBeam) / 2;
+
+        const dBeam = Math.max(150, s.hBeam - 40 - 10 - 9); // cover 40, stirrup 10, bar/2 ~9
+        const rhoMinBeam = Math.max((0.25 * Math.sqrt(fc)) / fy, 1.4 / fy);
+        const rhoMaxBeam = 0.85 * beta1 * (fc / fy) * (0.003 / (0.003 + 0.005));
+
+        function designFlexure(Mu_kNm) {
+          const Rn = (Mu_kNm * 1e6) / (0.9 * s.bBeam * dBeam * dBeam);
+          const disc = 1 - (2 * Rn) / (0.85 * fc);
+          const AsMin = rhoMinBeam * s.bBeam * dBeam;
+          const AsMax = rhoMaxBeam * s.bBeam * dBeam;
+          let overSection = disc <= 0;
+          let AsReq = !overSection
+            ? ((0.85 * fc) / fy) * (1 - Math.sqrt(disc)) * s.bBeam * dBeam
+            : AsMax * 1.3;
+          AsReq = Math.max(AsReq, AsMin);
+          if (AsReq > AsMax) overSection = true;
+
+          let best = null;
+          const beamDias = s.hBeam >= 450 ? [16, 19, 22, 25] : [13, 16, 19, 22];
+          for (const dia of beamDias) {
+            const Ab = Math.PI * dia * dia / 4;
+            const nMaxPerLayer = Math.max(2, Math.floor((s.bBeam - 2 * 50 + 25) / (dia + 25)));
+            const nNeeded = Math.max(2, Math.ceil((AsReq * 1.12) / Ab));
+            if (nNeeded <= nMaxPerLayer * 2) {
+              const AsProv = nNeeded * Ab;
+              const layers = nNeeded > nMaxPerLayer ? 2 : 1;
+              best = { dia, n: nNeeded, AsProv, layers, maxPerLayer: nMaxPerLayer };
+              if (nNeeded <= 4 && layers === 1) break;
+            }
+          }
+          if (!best) {
+            const dia = 25, Ab = Math.PI * 25 * 25 / 4;
+            const n = Math.max(2, Math.ceil(AsReq / Ab));
+            best = { dia, n, AsProv: n * Ab, layers: 2, maxPerLayer: 4 };
+          }
+          const dEff = best.layers > 1 ? dBeam - 20 : dBeam;
+          const a = (best.AsProv * fy) / (0.85 * fc * s.bBeam);
+          const phiMn = (0.9 * best.AsProv * fy * (dEff - a / 2)) / 1e6;
+          const rhoProv = best.AsProv / (s.bBeam * dEff);
+          let dcr = Mu_kNm / Math.max(0.01, phiMn);
+          if (overSection) dcr = Math.max(dcr, 1.15);
+          return { ...best, AsReq, AsMin, AsMax, phiMn, rhoProv, dcr, overSection };
+        }
+
+        const beamNeg = designFlexure(Mu_neg);
+        const beamPos = designFlexure(Mu_pos);
+
+        // Shear design
+        const phiVc_beam = (0.75 * 0.17 * Math.sqrt(fc) * s.bBeam * dBeam) / 1000; // kN
+        const stirDia = 10;
+        const Av = 2 * (Math.PI * stirDia * stirDia / 4);
+        let stirSp = Math.min(200, floorStep(dBeam / 2, 25));
+        let Vs_req = 0;
+        if (Vu_beam > phiVc_beam) {
+          Vs_req = (Vu_beam - phiVc_beam) / 0.75; // kN
+          const sReq = (Av * fy * dBeam) / (Vs_req * 1000);
+          stirSp = clamp(floorStep(sReq, 25), 75, Math.min(200, floorStep(dBeam / 2, 25)));
+        }
+        const phiVs_beam = (0.75 * (Av * fy * dBeam) / stirSp) / 1000;
+        const phiVn_max = phiVc_beam + (0.75 * 0.66 * Math.sqrt(fc) * s.bBeam * dBeam) / 1000;
+        const dcrShear = Vu_beam / Math.max(0.01, Math.min(phiVc_beam + phiVs_beam, phiVn_max));
+        const dcrBeam = Math.max(beamNeg.dcr, beamPos.dcr, dcrShear);
+
+        const beamDesign = {
+          b: s.bBeam, h: s.hBeam, d: dBeam,
+          dirLabel: dirLongIsX ? "Arah X" : "Arah Y",
+          L: Lbeam, Ln: LnBeam,
+          hRec: ceilStep((Lbeam * 1000) / 12, 50),
+          qD: qD_beam, qL: qL_beam, qu: qu_beam,
+          Mu_neg, Mu_pos, Vu: Vu_beam,
+          neg: beamNeg, pos: beamPos,
+          phiVc: phiVc_beam, phiVs: phiVs_beam, phiVnMax: phiVn_max,
+          stirrup: `2K D${stirDia}-${stirSp}`,
+          stirDia, stirSp,
+          dcrShear, dcr: dcrBeam,
+          status: statusOf(dcrBeam)
+        };
+
+        // ---------------------------------------------------------
+        // 3. COLUMN DESIGN (Critical interior column at ground level)
+        // ---------------------------------------------------------
+        function colTributaryFactor(ix, iy) {
+          const fx = (ix === 0 || ix === s.bayX) ? 0.5 : 1.0;
+          const fyF = (iy === 0 || iy === s.bayY) ? 0.5 : 1.0;
+          return fx * fyF;
+        }
+        function calcColumnLoad(ix, iy) {
+          const fTrib = colTributaryFactor(ix, iy);
+          const aTrib = fTrib * s.Lx * s.Ly;
+          // Beam length tributari to this column
+          const lxLen = (ix === 0 || ix === s.bayX) ? 0.5 * s.Lx : s.Lx;
+          const lyLen = (iy === 0 || iy === s.bayY) ? 0.5 * s.Ly : s.Ly;
+          const bLenTrib = lxLen + lyLen;
+
+          let PD = 0, PL = 0;
+          for (let fl = 1; fl <= s.nFloors; fl++) {
+            const isRoof = fl === s.nFloors;
+            const hSeg = fl === 1 ? s.hGround : s.hFloor;
+            PD += aTrib * (isRoof ? qD_slab_roof : qD_slab_typ);
+            PD += bLenTrib * qSwBeam;
+            PD += isRoof ? 0 : bLenTrib * s.qWall;
+            PD += bCm * hCm * hSeg * wc;
+            PL += aTrib * (isRoof ? s.qLr : s.qL);
+          }
+          const Pu = Math.max(1.4 * PD, 1.2 * PD + 1.6 * PL);
+          const Ps = PD + PL;
+          return { PD, PL, Pu, Ps, aTrib, fTrib };
+        }
+
+        // Critical column position (interior if bays >= 2, else centermost)
+        const critIx = Math.floor(s.bayX / 2);
+        const critIy = Math.floor(s.bayY / 2);
+        const colLoad = calcColumnLoad(critIx, critIy);
+        const Ag = s.bCol * s.hCol;
+
+        // Target reinforcement ~1.2%–3.0% or higher if needed
+        let colBar = null;
+        for (const n of [8, 12, 4, 16]) {
+          for (const dia of [16, 19, 22, 25, 13]) {
+            if (n === 4 && dia < 16) continue;
+            const Ab = Math.PI * dia * dia / 4;
+            const Ast = n * Ab;
+            const rho = Ast / Ag;
+            if (rho < 0.01 || rho > 0.04) continue;
+            const phiPn = (0.65 * 0.80 * (0.85 * fc * (Ag - Ast) + fy * Ast)) / 1000;
+            if (phiPn >= colLoad.Pu) {
+              colBar = { n, dia, Ast, rho, phiPn };
+              break;
+            }
+          }
+          if (colBar) break;
+        }
+        if (!colBar) {
+          // Pick largest practical
+          const n = 12, dia = 25;
+          const Ast = n * Math.PI * dia * dia / 4;
+          const phiPn = (0.65 * 0.80 * (0.85 * fc * (Ag - Ast) + fy * Ast)) / 1000;
+          colBar = { n, dia, Ast, rho: Ast / Ag, phiPn };
+        }
+        const dcrColAxial = colLoad.Pu / Math.max(1, colBar.phiPn);
+        const seismicAxialRatio = (colLoad.Pu * 1000) / (fc * Ag); // practical <= 0.35 for ductility
+        const colDcrCombined = Math.max(dcrColAxial, seismicAxialRatio / 0.45);
+        const colTieSp = Math.min(100, Math.round(Math.min(s.bCol, s.hCol) / 4 / 25) * 25 || 75);
+
+        const colDesign = {
+          b: s.bCol, h: s.hCol, Ag,
+          gridLabel: `${String.fromCharCode(65 + critIx)}-${critIy + 1}`,
+          posType: colLoad.fTrib === 1 ? "Interior" : (colLoad.fTrib === 0.5 ? "Tepi" : "Sudut"),
+          ...colLoad,
+          ...colBar,
+          seismicAxialRatio,
+          tie: `D10-${colTieSp}/${Math.min(150, colTieSp * 1.5)}`,
+          dcrAxial: dcrColAxial,
+          dcr: dcrColAxial,
+          dcrDisplay: colDcrCombined,
+          status: statusOf(dcrColAxial > 1 ? dcrColAxial : (seismicAxialRatio > 0.45 ? 0.88 : dcrColAxial))
+        };
+
+        // ---------------------------------------------------------
+        // 4. FOOTING DESIGN (Footplat on critical column)
+        // ---------------------------------------------------------
+        const footingSelfW = Bfm * Lfm * tfm * wc;
+        const soilOverburden = Bfm * Lfm * Math.max(0.3, 1.2 - tfm) * 17.5;
+        const Ps_foot = colLoad.Ps + footingSelfW + soilOverburden;
+        const Afoot = Bfm * Lfm;
+        const qActual = Ps_foot / Afoot; // kPa
+        const Areq = (colLoad.Ps * 1.1) / s.qAllow;
+        const dcrBearing = qActual / s.qAllow;
+
+        // Punching shear (SNI 2847:2019 two-way)
+        const dFoot = Math.max(150, s.tFoot - 75 - 10);
+        const quNet = colLoad.Pu / Afoot; // kPa
+        const cPunchX = s.bCol + dFoot;
+        const cPunchY = s.hCol + dFoot;
+        const b0 = 2 * (cPunchX + cPunchY); // mm
+        const aPunch = Math.max(0, Afoot - (cPunchX / 1000) * (cPunchY / 1000));
+        const Vu_punch = quNet * aPunch; // kN
+        const phiVc_punch = (0.75 * 0.33 * Math.sqrt(fc) * b0 * dFoot) / 1000;
+        const dcrPunch = Vu_punch / Math.max(1, phiVc_punch);
+
+        // Footing flexure (per m strip along longer cantilever)
+        const cantX = Math.max(0.1, (Bfm - bCm) / 2);
+        const cantY = Math.max(0.1, (Lfm - hCm) / 2);
+        const cant = Math.max(cantX, cantY);
+        const Mu_foot = (quNet * cant * cant) / 2; // kNm per 1m width
+        const footAsMin = (fy >= 400 ? 0.0018 : 0.0020) * 1000 * s.tFoot;
+        const footRn = (Mu_foot * 1e6) / (0.9 * 1000 * dFoot * dFoot);
+        const footDisc = 1 - (2 * footRn) / (0.85 * fc);
+        let footAsReq = footDisc > 0
+          ? ((0.85 * fc) / fy) * (1 - Math.sqrt(footDisc)) * 1000 * dFoot
+          : footAsMin * 2;
+        footAsReq = Math.max(footAsReq, footAsMin);
+
+        let footDia = 13, footSpace = 150, footAsProv = 0;
+        for (const dia of [13, 16, 19]) {
+          const Ab = Math.PI * dia * dia / 4;
+          let found = false;
+          for (const sp of [200, 175, 150, 125, 100]) {
+            const prov = (Ab * 1000) / sp;
+            if (prov >= footAsReq) {
+              footDia = dia; footSpace = sp; footAsProv = prov; found = true; break;
+            }
+          }
+          if (found) break;
+        }
+        if (footAsProv === 0) {
+          footDia = 19; footSpace = 100;
+          footAsProv = (Math.PI * 19 * 19 / 4 * 1000) / 100;
+        }
+
+        const dcrFoot = Math.max(dcrBearing, dcrPunch);
+        const footDesign = {
+          B: s.Bfoot, L: s.Lfoot, t: s.tFoot, d: dFoot,
+          Ps_foot, Afoot, Areq, qAllow: s.qAllow, qActual,
+          quNet, b0, Vu_punch, phiVc_punch,
+          Mu: Mu_foot, AsReq: footAsReq, AsProv: footAsProv,
+          dia: footDia, spacing: footSpace,
+          dcrBearing, dcrPunch, dcr: dcrFoot,
+          status: statusOf(dcrFoot)
+        };
+
+        // ---------------------------------------------------------
+        // 5. BOQ / VOLUME TAKE-OFF
+        // ---------------------------------------------------------
+        const volFooting = colsPerFloor * Bfm * Lfm * tfm;
+        const volCol = colsPerFloor * bCm * hCm * totalH;
+        const volBeam = vBeamPerFloor * s.nFloors;
+        const volSlab = vSlabPerFloor * s.nFloors;
+        const volTotal = volFooting + volCol + volBeam + volSlab;
+
+        // Practical rebar density ratios adjusted slightly by section reinforcement
+        const rhoSteelFoot = clamp(75 + (footAsProv / 1200) * 18, 70, 130);
+        const rhoSteelCol = clamp(colBar.rho * 7850 * 1.32, 120, 290); // includes ties & lap
+        const rhoSteelBeam = clamp(((beamNeg.AsProv + beamPos.AsProv) / (2 * s.bBeam * s.hBeam)) * 7850 * 2.15, 115, 240);
+        const rhoSteelSlab = clamp((slabBar.AsProv * 2 / (1000 * s.tSlab)) * 7850 * 1.15, 75, 140);
+
+        const steelFooting = volFooting * rhoSteelFoot;
+        const steelCol = volCol * rhoSteelCol;
+        const steelBeam = volBeam * rhoSteelBeam;
+        const steelSlab = volSlab * rhoSteelSlab;
+        const steelTotal = steelFooting + steelCol + steelBeam + steelSlab;
+
+        // Formwork area (m²)
+        const formFooting = colsPerFloor * 2 * (Bfm + Lfm) * tfm;
+        const formCol = colsPerFloor * 2 * (bCm + hCm) * totalH;
+        const formBeam = totalBeamLenPerFloor * s.nFloors * (bBm + 2 * Math.max(0.05, hBm - tSm));
+        const formSlab = floorArea * s.nFloors - totalBeamLenPerFloor * s.nFloors * bBm * 0.5;
+        const formTotal = formFooting + formCol + Math.max(0, formBeam) + Math.max(0, formSlab);
+
+        const boqItems = [
+          { name: "Fondasi Footplat", conc: volFooting, steel: steelFooting, form: formFooting },
+          { name: "Kolom Utama", conc: volCol, steel: steelCol, form: formCol },
+          { name: "Balok Induk", conc: volBeam, steel: steelBeam, form: formBeam },
+          { name: "Pelat Lantai & Atap", conc: volSlab, steel: steelSlab, form: Math.max(0, formSlab) }
+        ].map((it) => ({
+          ...it,
+          cost: it.conc * s.priceConc + it.steel * s.priceSteel + it.form * s.priceForm
+        }));
+        const totalCost = boqItems.reduce((a, b) => a + b.cost, 0);
+
+        // Compute per-column DCR map for 3D Heatmap
+        const colDcrMap = [];
+        for (let ix = 0; ix < nColX; ix++) {
+          for (let iy = 0; iy < nColY; iy++) {
+            const cL = calcColumnLoad(ix, iy);
+            for (let fl = 1; fl <= s.nFloors; fl++) {
+              // Rough axial load fraction per floor (top = lighter, bottom = heaviest)
+              const factor = (s.nFloors - fl + 1) / s.nFloors;
+              const PuFl = cL.Pu * factor;
+              const dcr = PuFl / Math.max(1, colBar.phiPn);
+              colDcrMap.push({ ix, iy, fl, Pu: PuFl, Ps: cL.Ps * factor, dcr });
+            }
+          }
+        }
+
+        const maxDcr = Math.max(beamDesign.dcr, colDesign.dcr, slabDesign.dcr, footDesign.dcr);
+
+        return {
+          geom: { totalX, totalY, floorArea, totalArea, totalH, elev, nColX, nColY, colsPerFloor, beamXCountPerFloor, beamYCountPerFloor, slabPanelCountPerFloor },
+          mat: { Ec, beta1 },
+          loads: { W_total, W_col_total, W_slab_total, W_beam_total, W_wall_total, L_total_load, qD_slab_typ, qSwSlab },
+          seismic: { Ta, Cs, kExp, Vbase, overturningMoment, floorWeights },
+          beam: beamDesign,
+          col: colDesign,
+          slab: slabDesign,
+          foot: footDesign,
+          boq: { items: boqItems, volTotal, steelTotal, formTotal, totalCost, costPerM2: totalCost / totalArea },
+          colDcrMap,
+          maxDcr,
+          globalStatus: statusOf(maxDcr)
+        };
+      }
+
+      /* ===========================================================
+         AUTO-SIZING SNI
+      =========================================================== */
+      function applyAutoSize() {
+        const Ls = Math.min(state.Lx, state.Ly);
+        const Ll = Math.max(state.Lx, state.Ly);
+        state.hBeam = clamp(ceilStep((Ll * 1000) / 12, 50), 300, 900);
+        state.bBeam = clamp(ceilStep(state.hBeam * 0.55, 50), 200, 600);
+        const beta = Ll / Ls;
+        const tMin = beta > 2
+          ? (Ls * 1000) / 24
+          : (Ls * 1000 * (0.8 + state.fy / 1400)) / (36 + 9 * beta);
+        state.tSlab = clamp(ceilStep(tMin, 10), 120, 220);
+
+        // Iteratively size column for target DCR <= 0.72 and seismic axial <= 0.35
+        let bestCol = 300;
+        for (let size = 300; size <= 1200; size += 50) {
+          state.bCol = size;
+          state.hCol = size;
+          const r = computeAll(state);
+          if (r.col.dcrAxial <= 0.78 && r.col.seismicAxialRatio <= 0.36) {
+            bestCol = size;
+            break;
+          }
+          bestCol = size;
+        }
+        state.bCol = bestCol;
+        state.hCol = bestCol;
+
+        // Iteratively size square footplat
+        let bestF = 1200;
+        for (let bf = 1000; bf <= 4600; bf += 100) {
+          state.Bfoot = bf;
+          state.Lfoot = bf;
+          state.tFoot = clamp(ceilStep(bf * 0.22, 50), 250, 950);
+          const r = computeAll(state);
+          if (r.foot.dcrBearing <= 0.92 && r.foot.dcrPunch <= 0.85) {
+            bestF = bf;
+            break;
+          }
+          bestF = bf;
+        }
+        state.Bfoot = bestF;
+        state.Lfoot = bestF;
+
+        syncInputsFromState();
+        updateAll();
+      }
+
+      /* ===========================================================
+         THEME COLOR READER (ADAPTS TO LIGHT & DARK)
+      =========================================================== */
+      function getThemeColors() {
+        const cs = getComputedStyle(document.documentElement);
+        const pick = (v, fb) => (cs.getPropertyValue(v) || "").trim() || fb;
+        const isLight = document.documentElement.classList.contains("light") ||
+          (() => {
+            const bg = pick("--background", "#141820");
+            const m = bg.match(/\d+/g);
+            if (!m || m.length < 3) return false;
+            return (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) > 150;
+          })();
+
+        return {
+          isLight,
+          bg: pick("--background", isLight ? "#f4f6f9" : "#0e131b"),
+          card: pick("--card", isLight ? "#ffffff" : "#151c27"),
+          fg: pick("--foreground", isLight ? "#18202c" : "#e8edf5"),
+          muted: pick("--muted-foreground", isLight ? "#5f6b7a" : "#8b98a8"),
+          border: pick("--border", isLight ? "#d6dce5" : "#283242"),
+          primary: pick("--primary", "#2f80ed"),
+          success: pick("--success", "#16a34a"),
+          warning: pick("--warning", "#d97706"),
+          error: pick("--error", "#dc2626"),
+          chart1: pick("--chart-1", "#3b82f6"),
+          chart2: pick("--chart-2", "#10b981"),
+          chart3: pick("--chart-3", "#f59e0b"),
+          chart4: pick("--chart-4", "#8b5cf6")
+        };
+      }
+
+      function hexToRgb(str) {
+        str = str.trim();
+        if (str.startsWith("#")) {
+          const hex = str.slice(1);
+          if (hex.length === 3) {
+            return [parseInt(hex[0]+hex[0], 16), parseInt(hex[1]+hex[1], 16), parseInt(hex[2]+hex[2], 16)];
+          }
+          return [parseInt(hex.slice(0,2), 16), parseInt(hex.slice(2,4), 16), parseInt(hex.slice(4,6), 16)];
+        }
+        const m = str.match(/\d+(\.\d+)?/g);
+        if (m && m.length >= 3) return [+m[0], +m[1], +m[2]];
+        return [128, 140, 155];
+      }
+
+      function shadeRgb(rgb, factor, alpha = 1) {
+        const r = clamp(Math.round(rgb[0] * factor), 0, 255);
+        const g = clamp(Math.round(rgb[1] * factor), 0, 255);
+        const b = clamp(Math.round(rgb[2] * factor), 0, 255);
+        return alpha >= 1 ? `rgb(${r},${g},${b})` : `rgba(${r},${g},${b},${alpha})`;
+      }
+
+      function dcrColor(dcr, tc) {
+        if (dcr <= 0.78) return hexToRgb(tc.success);
+        if (dcr <= 1.0) return hexToRgb(tc.warning);
+        return hexToRgb(tc.error);
+      }
+
+      /* ===========================================================
+         3D CANVAS ENGINE (CUSTOM ORBIT CAD RENDERER)
+      =========================================================== */
+      const canvas = document.getElementById("viewport3d");
+      const ctx = canvas.getContext("2d");
+
+      function project3D(pt, cw, ch, center, scale) {
+        const x = pt[0] - center[0];
+        const y = pt[1] - center[1];
+        const z = pt[2] - center[2];
+
+        const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+        const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+
+        // Rotate around Z (yaw)
+        const x1 = x * cy - y * sy;
+        const y1 = x * sy + y * cy;
+        const z1 = z;
+
+        // Rotate around screen X (pitch)
+        const depth = y1 * cp - z1 * sp;
+        const sy2 = y1 * sp + z1 * cp;
+
+        const fov = 72;
+        const dist = fov + depth * 0.55;
+        const persp = dist > 2 ? fov / dist : fov / 2;
+
+        return {
+          x: cw / 2 + cam.panX + x1 * scale * persp,
+          y: ch / 2 + cam.panY - sy2 * scale * persp,
+          z: depth
+        };
+      }
+
+      function buildFacesForBox(cx, cy, cz, dx, dy, dz, swayFn) {
+        const hx = dx / 2, hy = dy / 2, hz = dz / 2;
+        const vRaw = [
+          [cx - hx, cy - hy, cz - hz], // 0
+          [cx + hx, cy - hy, cz - hz], // 1
+          [cx + hx, cy + hy, cz - hz], // 2
+          [cx - hx, cy + hy, cz - hz], // 3
+          [cx - hx, cy - hy, cz + hz], // 4
+          [cx + hx, cy - hy, cz + hz], // 5
+          [cx + hx, cy + hy, cz + hz], // 6
+          [cx - hx, cy + hy, cz + hz]  // 7
+        ];
+        const v = swayFn ? vRaw.map((p) => [p[0] + swayFn(p[2]), p[1], p[2]]) : vRaw;
+        // Faces with outward normals (CCW)
+        const faceDefs = [
+          { idx: [4, 5, 6, 7], n: [0, 0, 1] },  // top
+          { idx: [3, 2, 1, 0], n: [0, 0, -1] }, // bottom
+          { idx: [0, 1, 5, 4], n: [0, -1, 0] }, // front (-Y)
+          { idx: [2, 3, 7, 6], n: [0, 1, 0] },  // back (+Y)
+          { idx: [1, 2, 6, 5], n: [1, 0, 0] },  // right (+X)
+          { idx: [3, 0, 4, 7], n: [-1, 0, 0] }  // left (-X)
+        ];
+        return faceDefs.map((fd) => ({ pts: fd.idx.map((i) => v[i]), n: fd.n }));
+      }
+
+      function render3D() {
+        if (!calcResult) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const cw = rect.width;
+        const ch = rect.height;
+        if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+          canvas.width = Math.round(cw * dpr);
+          canvas.height = Math.round(ch * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const tc = getThemeColors();
+        ctx.clearRect(0, 0, cw, ch);
+
+        // Subtle engineering sky-to-ground background wash
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
+        bgGrad.addColorStop(0, tc.bg);
+        bgGrad.addColorStop(1, tc.isLight ? "rgba(0,0,0,0.03)" : "rgba(0,0,0,0.18)");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        const g = calcResult.geom;
+        const bBm = state.bBeam / 1000;
+        const hBm = state.hBeam / 1000;
+        const bCm = state.bCol / 1000;
+        const hCm = state.hCol / 1000;
+        const tSm = state.tSlab / 1000;
+        const Bfm = state.Bfoot / 1000;
+        const Lfm = state.Lfoot / 1000;
+        const tfm = state.tFoot / 1000;
+
+        const maxDim = Math.max(g.totalX + 3, g.totalY + 3, g.totalH + 2);
+        const scale = (Math.min(cw, ch) * 0.68 / maxDim) * cam.zoom;
+        const sliceMax = Math.min(state.nFloors, state.sliceFloor);
+        const centerZ = Math.max(1.5, g.elev[Math.max(1, sliceMax)] * 0.45);
+        const center = [g.totalX / 2, g.totalY / 2, centerZ];
+
+        // Seismic Mode-1 sway displacement function
+        const swayAmp = state.quakeActive
+          ? Math.sin(quakePhase) * clamp(0.18 + g.totalH * 0.018, 0.2, 0.9) * (state.SDS / 0.72)
+          : 0;
+        const swayFn = (z) => {
+          if (!state.quakeActive || z <= 0) return 0;
+          return swayAmp * Math.pow(clamp(z / g.totalH, 0, 1), 1.25);
+        };
+
+        // Light vector (normalized)
+        const lx = -0.45, ly = -0.58, lz = 0.68;
+
+        const isXray = state.viewMode === "xray";
+        const isWire = state.viewMode === "wire";
+        const isDcr = state.viewMode === "dcr";
+
+        // Concrete & material base palettes tailored to light/dark
+        const colBase = tc.isLight ? [168, 179, 194] : [132, 148, 172];
+        const beamBase = tc.isLight ? [142, 158, 180] : [104, 124, 154];
+        const slabBase = tc.isLight ? [198, 209, 222] : [86, 104, 130];
+        const footBase = tc.isLight ? [128, 134, 145] : [96, 104, 118];
+        const primaryRgb = hexToRgb(tc.primary);
+
+        // 1. Ground plane & grid axes
+        if (state.layers.grid) {
+          const pad = Math.max(2.5, state.Lx * 0.45);
+          ctx.lineWidth = 1;
+          // Draw faint ground perimeter
+          const gp = [
+            project3D([-pad, -pad, 0], cw, ch, center, scale),
+            project3D([g.totalX + pad, -pad, 0], cw, ch, center, scale),
+            project3D([g.totalX + pad, g.totalY + pad, 0], cw, ch, center, scale),
+            project3D([-pad, g.totalY + pad, 0], cw, ch, center, scale)
+          ];
+          ctx.beginPath();
+          ctx.moveTo(gp[0].x, gp[0].y);
+          gp.slice(1).forEach((p) => ctx.lineTo(p.x, p.y));
+          ctx.closePath();
+          ctx.fillStyle = tc.isLight ? "rgba(120,138,162,0.06)" : "rgba(255,255,255,0.025)";
+          ctx.fill();
+          ctx.strokeStyle = tc.border;
+          ctx.stroke();
+
+          // Grid lines & labels A, B, C...
+          ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.setLineDash([4, 4]);
+          for (let ix = 0; ix < g.nColX; ix++) {
+            const x = ix * state.Lx;
+            const p0 = project3D([x, -pad * 0.85, 0], cw, ch, center, scale);
+            const p1 = project3D([x, g.totalY + pad * 0.55, 0], cw, ch, center, scale);
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = tc.isLight ? "rgba(90,105,125,0.28)" : "rgba(140,160,185,0.22)";
+            ctx.stroke();
+
+            const lbl = String.fromCharCode(65 + ix);
+            const lp = project3D([x, -pad * 0.98, 0], cw, ch, center, scale);
+            ctx.setLineDash([]);
+            ctx.fillStyle = tc.card;
+            ctx.beginPath();
+            ctx.arc(lp.x, lp.y, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = tc.border;
+            ctx.stroke();
+            ctx.fillStyle = tc.muted;
+            ctx.fillText(lbl, lp.x, lp.y + 0.5);
+            ctx.setLineDash([4, 4]);
+          }
+          // Grid lines & labels 1, 2, 3...
+          for (let iy = 0; iy < g.nColY; iy++) {
+            const y = iy * state.Ly;
+            const p0 = project3D([-pad * 0.85, y, 0], cw, ch, center, scale);
+            const p1 = project3D([g.totalX + pad * 0.55, y, 0], cw, ch, center, scale);
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = tc.isLight ? "rgba(90,105,125,0.28)" : "rgba(140,160,185,0.22)";
+            ctx.stroke();
+
+            const lp = project3D([-pad * 0.98, y, 0], cw, ch, center, scale);
+            ctx.setLineDash([]);
+            ctx.fillStyle = tc.card;
+            ctx.beginPath();
+            ctx.arc(lp.x, lp.y, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = tc.border;
+            ctx.stroke();
+            ctx.fillStyle = tc.muted;
+            ctx.fillText(String(iy + 1), lp.x, lp.y + 0.5);
+            ctx.setLineDash([4, 4]);
+          }
+          ctx.setLineDash([]);
+        }
+
+        // 2. Collect all drawable faces
+        const facesToDraw = [];
+        hitPrimitives = [];
+
+        const pushBox = (id, meta, cx, cy, cz, dx, dy, dz, baseRgb, alpha, strokeAlpha, useSway = true) => {
+          const isSel = state.selectedEl && state.selectedEl.id === id;
+          const isHov = state.hoveredEl && state.hoveredEl.id === id;
+          const effectiveRgb = isSel ? primaryRgb : (isHov ? [
+            Math.round((baseRgb[0] + primaryRgb[0]) * 0.5),
+            Math.round((baseRgb[1] + primaryRgb[1]) * 0.5),
+            Math.round((baseRgb[2] + primaryRgb[2]) * 0.5)
+          ] : baseRgb);
+
+          const faces = buildFacesForBox(cx, cy, cz, dx, dy, dz, useSway ? swayFn : null);
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, avgDepth = 0;
+
+          faces.forEach((f) => {
+            const p2 = f.pts.map((pt) => project3D(pt, cw, ch, center, scale));
+            const depth = (p2[0].z + p2[1].z + p2[2].z + p2[3].z) * 0.25;
+            avgDepth += depth;
+            p2.forEach((q) => {
+              if (q.x < minX) minX = q.x;
+              if (q.x > maxX) maxX = q.x;
+              if (q.y < minY) minY = q.y;
+              if (q.y > maxY) maxY = q.y;
+            });
+
+            // Dot product lighting
+            const ndl = f.n[0] * lx + f.n[1] * ly + f.n[2] * lz;
+            const lightFactor = 0.68 + 0.42 * Math.max(0, ndl) + (f.n[2] > 0.5 ? 0.14 : (f.n[2] < -0.5 ? -0.14 : 0));
+
+            facesToDraw.push({
+              id,
+              p2,
+              depth,
+              fill: isWire ? null : shadeRgb(effectiveRgb, lightFactor, isSel ? 0.96 : alpha),
+              stroke: isSel
+                ? tc.primary
+                : (isWire
+                    ? shadeRgb(effectiveRgb, 1.0, 0.85)
+                    : shadeRgb(effectiveRgb, tc.isLight ? 0.58 : 0.42, strokeAlpha)),
+              lw: isSel ? 1.8 : (isHov ? 1.2 : 0.7)
+            });
+          });
+
+          hitPrimitives.push({
+            id,
+            meta,
+            minX, maxX, minY, maxY,
+            depth: avgDepth / 6
+          });
+        };
+
+        // Foundations
+        if (state.layers.footing) {
+          for (let ix = 0; ix < g.nColX; ix++) {
+            for (let iy = 0; iy < g.nColY; iy++) {
+              const x = ix * state.Lx;
+              const y = iy * state.Ly;
+              const rgb = isDcr ? dcrColor(calcResult.foot.dcr, tc) : footBase;
+              pushBox(
+                `F-${ix}-${iy}`,
+                {
+                  kind: "Fondasi Footplat",
+                  title: `Footplat F1 (${String.fromCharCode(65 + ix)}-${iy + 1})`,
+                  sub: `Elevasi -${tfm.toFixed(2)} s/d +0.00 m`,
+                  rows: [
+                    ["Ukuran B×L", `${state.Bfoot}×${state.Lfoot} mm`],
+                    ["Tebal", `${state.tFoot} mm`],
+                    ["Teg. Tanah", `${fmt(calcResult.foot.qActual, 1)} kPa`],
+                    ["Ijin q_all", `${fmt(calcResult.foot.qAllow, 0)} kPa`],
+                    ["DCR", `${calcResult.foot.dcr.toFixed(2)} (${calcResult.foot.status.label})`],
+                    ["Tulangan", `D${calcResult.foot.dia}-${calcResult.foot.spacing}`]
+                  ]
+                },
+                x, y, -tfm / 2, Bfm, Lfm, tfm, rgb, isXray ? 0.25 : 0.92, isXray ? 0.45 : 0.7, false
+              );
+            }
+          }
+        }
+
+        // Columns, Beams, Slabs per floor up to sliceMax
+        for (let fl = 1; fl <= sliceMax; fl++) {
+          const zBot = g.elev[fl - 1];
+          const zTop = g.elev[fl];
+          const hSeg = zTop - zBot;
+
+          // Columns
+          if (state.layers.column) {
+            for (let ix = 0; ix < g.nColX; ix++) {
+              for (let iy = 0; iy < g.nColY; iy++) {
+                const cInfo = calcResult.colDcrMap.find((c) => c.ix === ix && c.iy === iy && c.fl === fl);
+                const dcr = cInfo ? cInfo.dcr : 0.5;
+                const rgb = isDcr ? dcrColor(dcr, tc) : colBase;
+                const st = statusOf(dcr);
+                pushBox(
+                  `C-${fl}-${ix}-${iy}`,
+                  {
+                    kind: "Kolom",
+                    title: `Kolom K1 (${String.fromCharCode(65 + ix)}-${iy + 1})`,
+                    sub: `Lantai ${fl} · +${zBot.toFixed(2)} s/d +${zTop.toFixed(2)} m`,
+                    rows: [
+                      ["Dimensi", `${state.bCol}×${state.hCol} mm`],
+                      ["Beban Pu", `${fmt(cInfo ? cInfo.Pu : 0, 0)} kN`],
+                      ["Kapasitas φPn", `${fmt(calcResult.col.phiPn, 0)} kN`],
+                      ["DCR Aksial", `${dcr.toFixed(2)} (${st.label})`],
+                      ["Tul. Utama", `${calcResult.col.n} D${calcResult.col.dia}`],
+                      ["Sengkang", calcResult.col.tie]
+                    ]
+                  },
+                  ix * state.Lx, iy * state.Ly, (zBot + zTop) / 2,
+                  bCm, hCm, hSeg,
+                  rgb, isXray ? 0.34 : 0.96, isXray ? 0.58 : 0.65, true
+                );
+              }
+            }
+          }
+
+          // Beams along X
+          if (state.layers.beam) {
+            for (let ix = 0; ix < state.bayX; ix++) {
+              for (let iy = 0; iy < g.nColY; iy++) {
+                const rgb = isDcr ? dcrColor(calcResult.beam.dcr, tc) : beamBase;
+                pushBox(
+                  `BX-${fl}-${ix}-${iy}`,
+                  {
+                    kind: "Balok X",
+                    title: `Balok X (${String.fromCharCode(65 + ix)}–${String.fromCharCode(65 + ix + 1)}, As ${iy + 1})`,
+                    sub: `Lantai ${fl} · Elevasi +${zTop.toFixed(2)} m`,
+                    rows: [
+                      ["Dimensi", `${state.bBeam}×${state.hBeam} mm`],
+                      ["Bentang Lx", `${state.Lx.toFixed(1)} m`],
+                      ["Momen Mu⁻", `${fmt(calcResult.beam.Mu_neg, 1)} kNm`],
+                      ["DCR Balok", `${calcResult.beam.dcr.toFixed(2)} (${calcResult.beam.status.label})`],
+                      ["Tul. Atas", `${calcResult.beam.neg.n} D${calcResult.beam.neg.dia}`],
+                      ["Sengkang", calcResult.beam.stirrup]
+                    ]
+                  },
+                  (ix + 0.5) * state.Lx, iy * state.Ly, zTop - hBm / 2,
+                  Math.max(0.1, state.Lx - bCm), bBm, hBm,
+                  rgb, isXray ? 0.25 : 0.94, isXray ? 0.5 : 0.6, true
+                );
+              }
+            }
+            // Beams along Y
+            for (let iy = 0; iy < state.bayY; iy++) {
+              for (let ix = 0; ix < g.nColX; ix++) {
+                const rgb = isDcr ? dcrColor(calcResult.beam.dcr * 0.92, tc) : beamBase;
+                pushBox(
+                  `BY-${fl}-${ix}-${iy}`,
+                  {
+                    kind: "Balok Y",
+                    title: `Balok Y (As ${String.fromCharCode(65 + ix)}, ${iy + 1}–${iy + 2})`,
+                    sub: `Lantai ${fl} · Elevasi +${zTop.toFixed(2)} m`,
+                    rows: [
+                      ["Dimensi", `${state.bBeam}×${state.hBeam} mm`],
+                      ["Bentang Ly", `${state.Ly.toFixed(1)} m`],
+                      ["Beban qu", `${fmt(calcResult.beam.qu, 1)} kN/m`],
+                      ["DCR Balok", `${calcResult.beam.dcr.toFixed(2)} (${calcResult.beam.status.label})`],
+                      ["Tul. Bawah", `${calcResult.beam.pos.n} D${calcResult.beam.pos.dia}`],
+                      ["Sengkang", calcResult.beam.stirrup]
+                    ]
+                  },
+                  ix * state.Lx, (iy + 0.5) * state.Ly, zTop - hBm / 2,
+                  bBm, Math.max(0.1, state.Ly - hCm), hBm,
+                  rgb, isXray ? 0.25 : 0.94, isXray ? 0.5 : 0.6, true
+                );
+              }
+            }
+          }
+
+          // Slabs
+          if (state.layers.slab) {
+            const slabRgb = isDcr ? dcrColor(calcResult.slab.dcr, tc) : slabBase;
+            const slabAlpha = isXray ? 0.14 : (fl === sliceMax ? 0.82 : 0.52);
+            pushBox(
+              `S-${fl}`,
+              {
+                kind: "Pelat",
+                title: fl === state.nFloors ? `Pelat Atap Dak (Lt. ${fl})` : `Pelat Lantai ${fl}`,
+                sub: `Elevasi +${zTop.toFixed(2)} m · ${calcResult.slab.type}`,
+                rows: [
+                  ["Tebal", `${state.tSlab} mm (min ${Math.ceil(calcResult.slab.tSlabMin)})`],
+                  ["Panel", `${state.Lx.toFixed(1)}×${state.Ly.toFixed(1)} m`],
+                  ["Beban qu", `${fmt(calcResult.slab.qu, 2)} kN/m²`],
+                  ["DCR", `${calcResult.slab.dcr.toFixed(2)} (${calcResult.slab.status.label})`],
+                  ["Tulangan", `D${calcResult.slab.dia}-${calcResult.slab.spacing}`],
+                  ["Luas/Lt", `${fmt(g.floorArea, 1)} m²`]
+                ]
+              },
+              g.totalX / 2, g.totalY / 2, zTop - tSm / 2,
+              g.totalX, g.totalY, tSm,
+              slabRgb, slabAlpha, isXray ? 0.26 : 0.35, true
+            );
+          }
+        }
+
+        // Painter's algorithm sort (far to near: higher depth first)
+        facesToDraw.sort((a, b) => b.depth - a.depth);
+        facesToDraw.forEach((f) => {
+          ctx.beginPath();
+          ctx.moveTo(f.p2[0].x, f.p2[0].y);
+          ctx.lineTo(f.p2[1].x, f.p2[1].y);
+          ctx.lineTo(f.p2[2].x, f.p2[2].y);
+          ctx.lineTo(f.p2[3].x, f.p2[3].y);
+          ctx.closePath();
+          if (f.fill) {
+            ctx.fillStyle = f.fill;
+            ctx.fill();
+          }
+          ctx.lineWidth = f.lw;
+          ctx.strokeStyle = f.stroke;
+          ctx.stroke();
+        });
+
+        // Elevation level markers on back-left edge
+        if (state.layers.grid) {
+          ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          const step = sliceMax > 7 ? 2 : 1;
+          for (let fl = 0; fl <= sliceMax; fl += step) {
+            const z = g.elev[fl];
+            const p = project3D([-0.9 + swayFn(z), 0, z], cw, ch, center, scale);
+            ctx.fillStyle = tc.muted;
+            ctx.fillText(`+${z.toFixed(1)}m`, p.x - 4, p.y);
+          }
+        }
+
+        // Seismic Force Arrows (Fx)
+        if (state.layers.quake) {
+          const maxFx = Math.max(...calcResult.seismic.floorWeights.map((f) => f.Fx), 1);
+          const arrowMaxLen = Math.max(2.6, state.Lx * 0.65);
+          const errColor = tc.error;
+          ctx.strokeStyle = errColor;
+          ctx.fillStyle = errColor;
+          ctx.lineWidth = 2;
+          ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+
+          calcResult.seismic.floorWeights.forEach((fw) => {
+            if (fw.floor > sliceMax) return;
+            const len = Math.max(0.75, (fw.Fx / maxFx) * arrowMaxLen);
+            const z = fw.hx - hBm * 0.4;
+            const dx = swayFn(fw.hx);
+            const tip = project3D([-0.35 + dx, g.totalY / 2, z], cw, ch, center, scale);
+            const tail = project3D([-0.35 - len + dx, g.totalY / 2, z], cw, ch, center, scale);
+
+            ctx.beginPath();
+            ctx.moveTo(tail.x, tail.y);
+            ctx.lineTo(tip.x, tip.y);
+            ctx.stroke();
+
+            // Arrowhead
+            const ang = Math.atan2(tip.y - tail.y, tip.x - tail.x);
+            ctx.beginPath();
+            ctx.moveTo(tip.x, tip.y);
+            ctx.lineTo(tip.x - 8 * Math.cos(ang - 0.45), tip.y - 8 * Math.sin(ang - 0.45));
+            ctx.lineTo(tip.x - 8 * Math.cos(ang + 0.45), tip.y - 8 * Math.sin(ang + 0.45));
+            ctx.closePath();
+            ctx.fill();
+
+            if (sliceMax <= 8 || fw.floor === sliceMax || fw.floor % 2 === 0) {
+              ctx.fillText(`F${fw.floor} ${Math.round(fw.Fx)}kN`, tail.x - 5, tail.y);
+            }
+          });
+        }
+
+        // Small axis gizmo bottom-right corner
+        const gx = cw - 42, gy = ch - (state.viewMode === "dcr" ? 86 : 42);
+        const axes = [
+          { v: [1, 0, 0], l: "X", c: tc.error },
+          { v: [0, 1, 0], l: "Y", c: tc.success },
+          { v: [0, 0, 1], l: "Z", c: tc.primary }
+        ];
+        ctx.font = "700 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        axes.forEach((ax) => {
+          const tip = project3D([center[0] + ax.v[0] * 1, center[1] + ax.v[1] * 1, center[2] + ax.v[2] * 1], 0, 0, center, 24);
+          const tx = gx + tip.x;
+          const ty = gy + tip.y;
+          ctx.beginPath();
+          ctx.moveTo(gx, gy);
+          ctx.lineTo(tx, ty);
+          ctx.strokeStyle = ax.c;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = ax.c;
+          ctx.fillText(ax.l, gx + tip.x * 1.38, gy + tip.y * 1.38);
+        });
+      }
+
+      /* ===========================================================
+         CANVAS INTERACTION (ORBIT, PAN, ZOOM, PICK)
+      =========================================================== */
+      let dragging = false;
+      let dragMode = "orbit";
+      let moved = false;
+      let lastX = 0, lastY = 0;
+      let pinchDist = null;
+
+      function pickElement(mx, my) {
+        let best = null;
+        let bestDepth = Infinity;
+        for (const p of hitPrimitives) {
+          if (mx >= p.minX && mx <= p.maxX && my >= p.minY && my <= p.maxY) {
+            if (p.depth < bestDepth) {
+              bestDepth = p.depth;
+              best = p;
+            }
+          }
+        }
+        return best;
+      }
+
+      function showInspector(item) {
+        const box = document.getElementById("elementInspector");
+        if (!item) {
+          box.classList.add("hidden");
+          return;
+        }
+        document.getElementById("insp-title").textContent = item.meta.title;
+        document.getElementById("insp-sub").textContent = item.meta.sub;
+        document.getElementById("insp-body").innerHTML = item.meta.rows
+          .map(([k, v]) => `<div><span class="text-[var(--muted-foreground)]">${k}:</span> <span class="font-mono font-medium">${v}</span></div>`)
+          .join("");
+        box.classList.remove("hidden");
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        moved = false;
+        dragMode = (e.shiftKey || e.button === 2) ? "pan" : "orbit";
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        if (dragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          if (dragMode === "pan") {
+            cam.panX += dx;
+            cam.panY += dy;
+          } else {
+            cam.yaw -= dx * 0.0085;
+            cam.pitch = clamp(cam.pitch + dy * 0.0075, -0.05, 1.48);
+          }
+          render3D();
+        } else {
+          const hit = pickElement(mx, my);
+          const prevId = state.hoveredEl ? state.hoveredEl.id : null;
+          const nextId = hit ? hit.id : null;
+          if (prevId !== nextId) {
+            state.hoveredEl = hit;
+            canvas.style.cursor = hit ? "pointer" : "grab";
+            render3D();
+          }
+        }
+      });
+      canvas.addEventListener("pointerup", (e) => {
+        if (!moved) {
+          const rect = canvas.getBoundingClientRect();
+          const hit = pickElement(e.clientX - rect.left, e.clientY - rect.top);
+          state.selectedEl = hit;
+          showInspector(hit);
+          render3D();
+        }
+        dragging = false;
+      });
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        cam.zoom = clamp(cam.zoom * (e.deltaY > 0 ? 0.92 : 1.09), 0.45, 2.8);
+        render3D();
+      }, { passive: false });
+
+      // Basic 2-finger pinch zoom
+      canvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchDist = Math.hypot(dx, dy);
+        }
+      }, { passive: true });
+      canvas.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 2 && pinchDist) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const d = Math.hypot(dx, dy);
+          cam.zoom = clamp(cam.zoom * (d / pinchDist), 0.45, 2.8);
+          pinchDist = d;
+          render3D();
+        }
+      }, { passive: true });
+      canvas.addEventListener("touchend", () => { pinchDist = null; });
+
+      document.getElementById("inspClose").addEventListener("click", () => {
+        state.selectedEl = null;
+        showInspector(null);
+        render3D();
+      });
+
+      /* ===========================================================
+         ANIMATION LOOP (SEISMIC SWAY)
+      =========================================================== */
+      function toggleQuakeAnim() {
+        state.quakeActive = !state.quakeActive;
+        const dot = document.getElementById("quakeDot");
+        const btn = document.getElementById("btnToggleQuake");
+        if (state.quakeActive) {
+          dot.style.background = "var(--error)";
+          btn.classList.add("border-[var(--error)]");
+          const step = () => {
+            if (!state.quakeActive) return;
+            quakePhase += 0.085;
+            render3D();
+            animFrameId = requestAnimationFrame(step);
+          };
+          animFrameId = requestAnimationFrame(step);
+        } else {
+          if (animFrameId) cancelAnimationFrame(animFrameId);
+          dot.style.background = "var(--muted-foreground)";
+          btn.classList.remove("border-[var(--error)]");
+          quakePhase = 0;
+          render3D();
+        }
+      }
+
+      /* ===========================================================
+         SVG GENERATORS (CROSS-SECTIONS & ENGINEERING DIAGRAMS)
+      =========================================================== */
+      function svgBeamSection(b) {
+        const W = 210, H = 165;
+        const pad = 28;
+        const maxS = Math.max(b.b, b.h);
+        const sc = Math.min((W - 76) / maxS, (H - 54) / maxS);
+        const rw = b.b * sc, rh = b.h * sc;
+        const x0 = (W - rw) / 2, y0 = (H - rh) / 2 - 4;
+        const cov = Math.max(5, 40 * sc);
+
+        const drawBars = (count, yPos, color) => {
+          const dots = [];
+          const perLayer = Math.min(count, 4);
+          const xL = x0 + cov + 4, xR = x0 + rw - cov - 4;
+          for (let i = 0; i < perLayer; i++) {
+            const bx = perLayer === 1 ? (xL + xR) / 2 : xL + ((xR - xL) * i) / (perLayer - 1);
+            dots.push(`<circle cx="${bx.toFixed(1)}" cy="${yPos.toFixed(1)}" r="3.4" fill="${color}" />`);
+          }
+          if (count > 4) {
+            const rem = count - 4;
+            const y2 = yPos < y0 + rh / 2 ? yPos + 10 : yPos - 10;
+            for (let i = 0; i < rem; i++) {
+              const bx = rem === 1 ? (xL + xR) / 2 : xL + ((xR - xL) * i) / (rem - 1);
+              dots.push(`<circle cx="${bx.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.2" fill="${color}" />`);
+            }
+          }
+          return dots.join("");
+        };
+
+        return `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-[220px] h-auto shrink-0">
+          <rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" rx="2" fill="color-mix(in srgb, var(--foreground) 10%, transparent)" stroke="var(--foreground)" stroke-width="1.5"/>
+          <rect x="${x0 + cov}" y="${y0 + cov}" width="${Math.max(4, rw - 2 * cov)}" height="${Math.max(4, rh - 2 * cov)}" rx="3" fill="none" stroke="var(--primary)" stroke-width="1.3" stroke-dasharray="3,2"/>
+          ${drawBars(b.neg.n, y0 + cov + 4, "var(--error)")}
+          ${drawBars(b.pos.n, y0 + rh - cov - 4, "var(--success)")}
+          <text x="${x0 + rw / 2}" y="${y0 + rh + 16}" text-anchor="middle" font-size="11" fill="var(--muted-foreground)" font-family="monospace">b = ${b.b} mm</text>
+          <text x="${x0 - 8}" y="${y0 + rh / 2}" text-anchor="end" dominant-baseline="middle" font-size="11" fill="var(--muted-foreground)" font-family="monospace">${b.h}</text>
+          <text x="${x0 + rw + 6}" y="${y0 + cov + 6}" font-size="10" fill="var(--error)" font-family="monospace">${b.neg.n}D${b.neg.dia}</text>
+          <text x="${x0 + rw + 6}" y="${y0 + rh - cov - 2}" font-size="10" fill="var(--success)" font-family="monospace">${b.pos.n}D${b.pos.dia}</text>
+        </svg>`;
+      }
+
+      function svgColSection(c) {
+        const W = 210, H = 165;
+        const maxS = Math.max(c.b, c.h);
+        const sc = Math.min((W - 86) / maxS, (H - 52) / maxS);
+        const rw = c.b * sc, rh = c.h * sc;
+        const x0 = (W - rw) / 2, y0 = (H - rh) / 2 - 4;
+        const cov = Math.max(6, 40 * sc);
+        const xL = x0 + cov + 3, xR = x0 + rw - cov - 3;
+        const yT = y0 + cov + 3, yB = y0 + rh - cov - 3;
+
+        const pts = [[xL, yT], [xR, yT], [xR, yB], [xL, yB]];
+        const perSide = Math.floor((c.n - 4) / 4);
+        if (c.n >= 8) {
+          for (let i = 1; i <= perSide; i++) {
+            const t = i / (perSide + 1);
+            pts.push([xL + (xR - xL) * t, yT]);
+            pts.push([xL + (xR - xL) * t, yB]);
+            pts.push([xL, yT + (yB - yT) * t]);
+            pts.push([xR, yT + (yB - yT) * t]);
+          }
+        }
+        const bars = pts.map(([bx, by]) => `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.4" fill="var(--primary)" />`).join("");
+
+        return `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-[220px] h-auto shrink-0">
+          <rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" rx="2" fill="color-mix(in srgb, var(--foreground) 10%, transparent)" stroke="var(--foreground)" stroke-width="1.5"/>
+          <rect x="${x0 + cov}" y="${y0 + cov}" width="${Math.max(4, rw - 2 * cov)}" height="${Math.max(4, rh - 2 * cov)}" rx="3" fill="none" stroke="var(--warning)" stroke-width="1.3"/>
+          ${bars}
+          <text x="${x0 + rw / 2}" y="${y0 + rh + 16}" text-anchor="middle" font-size="11" fill="var(--muted-foreground)" font-family="monospace">${c.b}×${c.h} mm</text>
+          <text x="${x0 + rw + 6}" y="${y0 + rh / 2}" dominant-baseline="middle" font-size="10" fill="var(--primary)" font-family="monospace">${c.n}D${c.dia}</text>
+        </svg>`;
+      }
+
+      function svgSlabSection(sl) {
+        const W = 210, H = 135;
+        const x0 = 20, rw = 170, rh = clamp(sl.tSlab * 0.28, 30, 58), y0 = 42;
+        const dots = [];
+        for (let i = 0; i < 6; i++) {
+          const bx = x0 + 18 + i * 27;
+          dots.push(`<circle cx="${bx}" cy="${y0 + rh - 9}" r="2.8" fill="var(--primary)" />`);
+          dots.push(`<circle cx="${bx}" cy="${y0 + 9}" r="2.4" fill="var(--muted-foreground)" />`);
+        }
+        return `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-[220px] h-auto shrink-0">
+          <rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" fill="color-mix(in srgb, var(--foreground) 10%, transparent)" stroke="var(--foreground)" stroke-width="1.4"/>
+          <line x1="${x0 + 8}" y1="${y0 + rh - 9}" x2="${x0 + rw - 8}" y2="${y0 + rh - 9}" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="${x0 + 8}" y1="${y0 + 9}" x2="${x0 + rw - 8}" y2="${y0 + 9}" stroke="var(--muted-foreground)" stroke-width="1.2" stroke-dasharray="4,2"/>
+          ${dots.join("")}
+          <text x="${W / 2}" y="${y0 - 10}" text-anchor="middle" font-size="11" fill="var(--muted-foreground)" font-family="monospace">t = ${sl.tSlab} mm (${sl.type})</text>
+          <text x="${W / 2}" y="${y0 + rh + 20}" text-anchor="middle" font-size="11" fill="var(--primary)" font-family="monospace">D${sl.dia}-${sl.spacing}</text>
+        </svg>`;
+      }
+
+      function svgFootSection(f, c) {
+        const W = 210, H = 145;
+        const bw = 156, x0 = (W - bw) / 2;
+        const fh = clamp(f.t * 0.068, 26, 46);
+        const yBot = 112, yTop = yBot - fh;
+        const cw = clamp((c.b / f.B) * bw, 22, 54);
+        const cx0 = (W - cw) / 2;
+        return `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-[220px] h-auto shrink-0">
+          <rect x="${cx0}" y="${yTop - 36}" width="${cw}" height="36" fill="color-mix(in srgb, var(--foreground) 14%, transparent)" stroke="var(--foreground)" stroke-width="1.3"/>
+          <rect x="${x0}" y="${yTop}" width="${bw}" height="${fh}" fill="color-mix(in srgb, var(--foreground) 10%, transparent)" stroke="var(--foreground)" stroke-width="1.5"/>
+          <line x1="${x0 + 10}" y1="${yBot - 8}" x2="${x0 + bw - 10}" y2="${yBot - 8}" stroke="var(--primary)" stroke-width="2.2"/>
+          <line x1="${x0 + 10}" y1="${yBot - 11}" x2="${x0 + 10}" y2="${yBot - 18}" stroke="var(--primary)" stroke-width="1.8"/>
+          <line x1="${x0 + bw - 10}" y1="${yBot - 11}" x2="${x0 + bw - 10}" y2="${yBot - 18}" stroke="var(--primary)" stroke-width="1.8"/>
+          <line x1="${x0}" y1="${yBot + 6}" x2="${x0 + bw}" y2="${yBot + 6}" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="4,2"/>
+          <text x="${W / 2}" y="${yBot + 22}" text-anchor="middle" font-size="11" fill="var(--muted-foreground)" font-family="monospace">${f.B}×${f.L}×${f.t} mm</text>
+          <text x="${cx0 + cw + 6}" y="${yTop - 16}" font-size="10" fill="var(--muted-foreground)" font-family="monospace">D${f.dia}-${f.spacing}</text>
+        </svg>`;
+      }
+
+      function renderBmdSfdSvg(beam) {
+        const W = 540, H = 260, pL = 52, pR = 26, cw = W - pL - pR;
+        const yBmd = 78, ySfd = 200, hAmp = 48;
+
+        // Parabolic BMD: -Mu_neg at ends, +Mu_pos at midspan
+        const mMax = Math.max(beam.Mu_neg, beam.Mu_pos, 1);
+        const pts = [];
+        for (let i = 0; i <= 40; i++) {
+          const t = i / 40;
+          // Parabolic curve through (0, -Mu_neg), (0.5, +Mu_pos), (1, -Mu_neg)
+          const m = -beam.Mu_neg + 4 * t * (1 - t) * (beam.Mu_neg + beam.Mu_pos);
+          const x = pL + t * cw;
+          const y = yBmd + (m / mMax) * hAmp; // positive downward (engineering convention)
+          pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        }
+        const bmdPoly = `${pL},${yBmd} ` + pts.join(" ") + ` ${pL + cw},${yBmd}`;
+
+        // Linear SFD: +Vu at left to -Vu at right
+        const vAmp = 42;
+        const sfdPoly = `${pL},${ySfd} ${pL},${ySfd - vAmp} ${pL + cw},${ySfd + vAmp} ${pL + cw},${ySfd}`;
+
+        return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
+          <!-- BMD -->
+          <text x="${pL}" y="18" font-size="11" font-weight="600" fill="var(--foreground)">Momen Lentur BMD (kNm) — Konvensi Positif ke Bawah</text>
+          <polygon points="${bmdPoly}" fill="color-mix(in srgb, var(--primary) 22%, transparent)" stroke="var(--primary)" stroke-width="2"/>
+          <line x1="${pL}" y1="${yBmd}" x2="${pL + cw}" y2="${yBmd}" stroke="var(--foreground)" stroke-width="1.3"/>
+          <text x="${pL + 4}" y="${yBmd - 36}" font-size="11" fill="var(--error)" font-family="monospace">-${fmt(beam.Mu_neg, 1)}</text>
+          <text x="${pL + cw - 4}" y="${yBmd - 36}" text-anchor="end" font-size="11" fill="var(--error)" font-family="monospace">-${fmt(beam.Mu_neg, 1)}</text>
+          <text x="${pL + cw / 2}" y="${yBmd + hAmp - 4}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--primary)" font-family="monospace">+${fmt(beam.Mu_pos, 1)} kNm</text>
+
+          <!-- SFD -->
+          <text x="${pL}" y="148" font-size="11" font-weight="600" fill="var(--foreground)">Gaya Geser SFD (kN) — Ln = ${beam.Ln.toFixed(2)} m</text>
+          <polygon points="${sfdPoly}" fill="color-mix(in srgb, var(--chart-2) 22%, transparent)" stroke="var(--chart-2)" stroke-width="2"/>
+          <line x1="${pL}" y1="${ySfd}" x2="${pL + cw}" y2="${ySfd}" stroke="var(--foreground)" stroke-width="1.3"/>
+          <text x="${pL + 6}" y="${ySfd - vAmp + 13}" font-size="11" fill="var(--chart-2)" font-family="monospace">+${fmt(beam.Vu, 1)} kN</text>
+          <text x="${pL + cw - 6}" y="${ySfd + vAmp - 6}" text-anchor="end" font-size="11" fill="var(--chart-2)" font-family="monospace">-${fmt(beam.Vu, 1)} kN</text>
+          <text x="${pL + cw / 2}" y="${ySfd + vAmp + 14}" text-anchor="middle" font-size="10" fill="var(--muted-foreground)" font-family="monospace">Kapasitas Beton φVc = ${fmt(beam.phiVc, 1)} kN · Sengkang ${beam.stirrup}</text>
+        </svg>`;
+      }
+
+      function renderSeismicChartSvg(seismic) {
+        const floors = seismic.floorWeights;
+        const W = 540, H = 260, pL = 56, pR = 68, pT = 26, pB = 30;
+        const maxFx = Math.max(...floors.map((f) => f.Fx), 1);
+        const maxVx = Math.max(...floors.map((f) => f.Vx), 1);
+        const n = floors.length;
+        const rowH = (H - pT - pB) / n;
+        const halfW = (W - pL - pR - 20) / 2;
+
+        const barsFx = floors.map((f, idx) => {
+          const y = H - pB - (idx + 1) * rowH + rowH * 0.16;
+          const bh = Math.max(8, rowH * 0.66);
+          const bw = Math.max(3, (f.Fx / maxFx) * halfW);
+          return `
+            <text x="${pL - 8}" y="${y + bh / 2}" text-anchor="end" dominant-baseline="middle" font-size="11" fill="var(--muted-foreground)" font-family="monospace">Lt.${f.floor}</text>
+            <rect x="${pL}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="var(--error)" opacity="0.82"/>
+            <text x="${pL + bw + 5}" y="${y + bh / 2}" dominant-baseline="middle" font-size="10" fill="var(--foreground)" font-family="monospace">${fmt(f.Fx, 0)}</text>
+          `;
+        }).join("");
+
+        const vxX0 = pL + halfW + 46;
+        const barsVx = floors.map((f, idx) => {
+          const y = H - pB - (idx + 1) * rowH + rowH * 0.16;
+          const bh = Math.max(8, rowH * 0.66);
+          const bw = Math.max(3, (f.Vx / maxVx) * (halfW - 10));
+          return `
+            <rect x="${vxX0}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="var(--primary)" opacity="0.82"/>
+            <text x="${vxX0 + bw + 5}" y="${y + bh / 2}" dominant-baseline="middle" font-size="10" fill="var(--foreground)" font-family="monospace">${fmt(f.Vx, 0)}</text>
+          `;
+        }).join("");
+
+        return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
+          <text x="${pL}" y="15" font-size="11" font-weight="600" fill="var(--error)">Gaya Lateral Fx (kN)</text>
+          <text x="${vxX0}" y="15" font-size="11" font-weight="600" fill="var(--primary)">Geser Tingkat Vx (kN)</text>
+          ${barsFx}
+          ${barsVx}
+          <text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted-foreground)" font-family="monospace">Base Shear V = ${fmt(seismic.Vbase, 0)} kN · Momen Guling = ${fmt(seismic.overturningMoment, 0)} kNm</text>
+        </svg>`;
+      }
+
+      function renderVolumeBarSvg(boq) {
+        const colors = ["var(--chart-3)", "var(--chart-1)", "var(--chart-2)", "var(--chart-4)"];
+        const W = 720, H = 96;
+        let xConc = 0, xSteel = 0;
+        const barConc = boq.items.map((it, i) => {
+          const w = (it.conc / Math.max(0.01, boq.volTotal)) * (W - 140);
+          const seg = `<rect x="${130 + xConc}" y="12" width="${Math.max(1, w)}" height="22" fill="${colors[i]}" opacity="0.88"/>`;
+          xConc += w;
+          return seg;
+        }).join("");
+        const barSteel = boq.items.map((it, i) => {
+          const w = (it.steel / Math.max(1, boq.steelTotal)) * (W - 140);
+          const seg = `<rect x="${130 + xSteel}" y="44" width="${Math.max(1, w)}" height="22" fill="${colors[i]}" opacity="0.88"/>`;
+          xSteel += w;
+          return seg;
+        }).join("");
+
+        const legend = boq.items.map((it, i) => `
+          <g transform="translate(${130 + i * 145}, 82)">
+            <rect x="0" y="-8" width="10" height="10" rx="2" fill="${colors[i]}"/>
+            <text x="15" y="1" font-size="11" fill="var(--muted-foreground)">${it.name.split(" ")[0]} (${Math.round(it.conc / boq.volTotal * 100)}%)</text>
+          </g>
+        `).join("");
+
+        return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
+          <text x="120" y="27" text-anchor="end" font-size="11" fill="var(--foreground)" font-weight="500">Beton (${fmt(boq.volTotal, 1)} m³)</text>
+          <text x="120" y="59" text-anchor="end" font-size="11" fill="var(--foreground)" font-weight="500">Besi (${fmt(boq.steelTotal / 1000, 1)} ton)</text>
+          ${barConc}
+          ${barSteel}
+          ${legend}
+        </svg>`;
+      }
+
+      /* ===========================================================
+         UI RENDERERS
+      =========================================================== */
+      function dcrBar(label, dcr) {
+        const pct = clamp(dcr * 100, 0, 100);
+        const col = dcr <= 0.78 ? "var(--success)" : (dcr <= 1.0 ? "var(--warning)" : "var(--error)");
+        return `<div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="text-[var(--muted-foreground)]">${label}</span>
+            <span class="font-mono font-medium tabular-nums">${dcr.toFixed(2)}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300" style="width:${pct.toFixed(1)}%; background:${col}"></div>
+          </div>
+        </div>`;
+      }
+
+      function renderUI() {
+        const r = calcResult;
+
+        // Global Status Badge
+        const gb = document.getElementById("globalStatusBadge");
+        gb.textContent = `${r.globalStatus.label} · DCR ${r.maxDcr.toFixed(2)}`;
+        gb.className = `px-2.5 py-1 rounded-full text-xs font-medium tabular-nums whitespace-nowrap ${r.globalStatus.cls}`;
+
+        // Sidebar metadata
+        document.getElementById("lbl-nFloors").textContent = `${state.nFloors} lantai`;
+        document.getElementById("meta-footprint").textContent = `${r.geom.totalX.toFixed(1)} × ${r.geom.totalY.toFixed(1)} m`;
+        document.getElementById("meta-floorArea").textContent = `${fmt(r.geom.floorArea, 1)} m²`;
+        document.getElementById("meta-totalArea").textContent = `${fmt(r.geom.totalArea, 1)} m²`;
+        document.getElementById("meta-height").textContent = `${r.geom.totalH.toFixed(1)} m`;
+        document.getElementById("meta-colCount").textContent = `${r.geom.colsPerFloor} kolom`;
+        document.getElementById("meta-Ec").textContent = `${fmt(r.mat.Ec, 0)} MPa`;
+        document.getElementById("meta-beta1").textContent = r.mat.beta1.toFixed(3);
+        document.getElementById("meta-Ta").textContent = `${r.seismic.Ta.toFixed(2)} dtk`;
+        document.getElementById("meta-Cs").textContent = r.seismic.Cs.toFixed(3);
+        document.getElementById("meta-k").textContent = r.seismic.kExp.toFixed(2);
+        document.getElementById("meta-Vbase").textContent = `${fmt(r.seismic.Vbase, 0)} kN`;
+
+        // Viewport footer stats
+        const totalBeams = (r.geom.beamXCountPerFloor + r.geom.beamYCountPerFloor) * state.nFloors;
+        const totalPanels = r.geom.slabPanelCountPerFloor * state.nFloors;
+        document.getElementById("vp-stats").textContent = `${r.geom.colsPerFloor * state.nFloors} Segmen Kolom · ${totalBeams} Balok · ${totalPanels} Panel Pelat`;
+
+        // Floor slice slider range sync
+        const slEl = document.getElementById("sliceFloor");
+        slEl.max = state.nFloors;
+        if (state.sliceFloor > state.nFloors) state.sliceFloor = state.nFloors;
+        slEl.value = state.sliceFloor;
+        document.getElementById("lbl-sliceFloor").textContent =
+          state.sliceFloor === 0 ? "Fondasi" : (state.sliceFloor === state.nFloors ? "Semua" : `Lt. 1–${state.sliceFloor}`);
+
+        // KPI Row
+        document.getElementById("kpi-W").textContent = `${fmt(r.loads.W_total, 0)} kN`;
+        document.getElementById("kpi-Wsub").textContent = `≈ ${fmt(r.loads.W_total / 9.81, 0)} ton`;
+        document.getElementById("kpi-V").textContent = `${fmt(r.seismic.Vbase, 0)} kN`;
+        document.getElementById("kpi-Vsub").textContent = `Cs = ${(r.seismic.Cs * 100).toFixed(1)}% · R = ${state.R}`;
+        document.getElementById("kpi-conc").textContent = `${fmt(r.boq.volTotal, 1)} m³`;
+        document.getElementById("kpi-concSub").textContent = `${fmt(r.boq.volTotal / r.geom.totalArea, 3)} m³/m²`;
+        document.getElementById("kpi-steel").textContent = `${fmt(r.boq.steelTotal / 1000, 1)} ton`;
+        document.getElementById("kpi-steelSub").textContent = `${fmt(r.boq.steelTotal / r.boq.volTotal, 0)} kg/m³ beton`;
+
+        // Element Summary Cards
+        const sumCards = [
+          { title: "Balok Induk", dim: `${r.beam.b}×${r.beam.h} mm`, spec: `Atas ${r.beam.neg.n}D${r.beam.neg.dia} · Bwh ${r.beam.pos.n}D${r.beam.pos.dia}`, dcr: r.beam.dcr, st: r.beam.status },
+          { title: "Kolom Utama", dim: `${r.col.b}×${r.col.h} mm`, spec: `${r.col.n}D${r.col.dia} · ${r.col.tie}`, dcr: r.col.dcrAxial, st: r.col.status },
+          { title: "Pelat Lantai", dim: `t = ${r.slab.tSlab} mm`, spec: `${r.slab.type} · D${r.slab.dia}-${r.slab.spacing}`, dcr: r.slab.dcr, st: r.slab.status },
+          { title: "Footplat", dim: `${r.foot.B}×${r.foot.L}×${r.foot.t}`, spec: `Tul. D${r.foot.dia}-${r.foot.spacing}`, dcr: r.foot.dcr, st: r.foot.status }
+        ];
+        document.getElementById("elementSummaryCards").innerHTML = sumCards.map((c) => `
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold">${c.title}</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)]">${c.dim}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium ${c.st.cls}">${c.st.label}</span>
+            </div>
+            <div class="text-xs font-mono">${c.spec}</div>
+            ${dcrBar("DCR Kapasitas", c.dcr)}
+          </div>
+        `).join("");
+
+        // Floor Seismic Table
+        document.getElementById("floorTableBody").innerHTML = [...r.seismic.floorWeights].reverse().map((fw) => `
+          <tr class="hover:bg-[var(--background)]/70">
+            <td class="px-3 py-2 font-medium">${fw.isRoof ? `Atap (Lt. ${fw.floor})` : `Lantai ${fw.floor}`}</td>
+            <td class="px-3 py-2 text-right font-mono">${fw.hx.toFixed(2)}</td>
+            <td class="px-3 py-2 text-right font-mono">${fmt(fw.wx, 1)}</td>
+            <td class="px-3 py-2 text-right font-mono">${fmt(fw.whk, 0)}</td>
+            <td class="px-3 py-2 text-right font-mono">${(fw.Cvx * 100).toFixed(1)}%</td>
+            <td class="px-3 py-2 text-right font-mono font-medium" style="color: var(--error)">${fmt(fw.Fx, 1)}</td>
+            <td class="px-3 py-2 text-right font-mono font-medium" style="color: var(--primary)">${fmt(fw.Vx, 1)}</td>
+          </tr>
+        `).join("");
+
+        // Detailed Element Design Tab
+        document.getElementById("elementDesignGrid").innerHTML = `
+          <!-- BALOK -->
+          <div class="p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold">Balok Induk (${r.beam.dirLabel})</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Penampang ${r.beam.b}×${r.beam.h} mm · Rekomendasi h ≈ L/12 = ${r.beam.hRec} mm</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium ${r.beam.status.cls}">${r.beam.status.label}</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+              ${svgBeamSection(r.beam)}
+              <div class="w-full space-y-2 text-xs">
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1 tabular-nums">
+                  <span class="text-[var(--muted-foreground)]">Beban qu</span><span class="font-mono text-right">${fmt(r.beam.qu, 1)} kN/m</span>
+                  <span class="text-[var(--muted-foreground)]">Momen Mu⁻ / φMn</span><span class="font-mono text-right">${fmt(r.beam.Mu_neg, 1)} / ${fmt(r.beam.neg.phiMn, 1)}</span>
+                  <span class="text-[var(--muted-foreground)]">Momen Mu⁺ / φMn</span><span class="font-mono text-right">${fmt(r.beam.Mu_pos, 1)} / ${fmt(r.beam.pos.phiMn, 1)}</span>
+                  <span class="text-[var(--muted-foreground)]">Geser Vu / φVc</span><span class="font-mono text-right">${fmt(r.beam.Vu, 1)} / ${fmt(r.beam.phiVc, 1)} kN</span>
+                  <span class="text-[var(--muted-foreground)]">Tul. Tumpuan</span><span class="font-mono text-right font-medium">${r.beam.neg.n} D${r.beam.neg.dia}</span>
+                  <span class="text-[var(--muted-foreground)]">Tul. Lapangan</span><span class="font-mono text-right font-medium">${r.beam.pos.n} D${r.beam.pos.dia}</span>
+                  <span class="text-[var(--muted-foreground)]">Sengkang</span><span class="font-mono text-right font-medium">${r.beam.stirrup}</span>
+                </div>
+                ${dcrBar("DCR Lentur Tumpuan", r.beam.neg.dcr)}
+                ${dcrBar("DCR Geser", r.beam.dcrShear)}
+              </div>
+            </div>
+          </div>
+
+          <!-- KOLOM -->
+          <div class="p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold">Kolom Utama Kritis (As ${r.col.gridLabel} · ${r.col.posType})</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Penampang ${r.col.b}×${r.col.h} mm · Ag = ${fmt(r.col.Ag, 0)} mm² · ρg = ${(r.col.rho * 100).toFixed(2)}%</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium ${r.col.status.cls}">${r.col.status.label}</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+              ${svgColSection(r.col)}
+              <div class="w-full space-y-2 text-xs">
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1 tabular-nums">
+                  <span class="text-[var(--muted-foreground)]">Area Tributari</span><span class="font-mono text-right">${fmt(r.col.aTrib, 1)} m²</span>
+                  <span class="text-[var(--muted-foreground)]">Beban Mati PD</span><span class="font-mono text-right">${fmt(r.col.PD, 0)} kN</span>
+                  <span class="text-[var(--muted-foreground)]">Beban Hidup PL</span><span class="font-mono text-right">${fmt(r.col.PL, 0)} kN</span>
+                  <span class="text-[var(--muted-foreground)]">Aksial Ultimit Pu</span><span class="font-mono text-right font-medium">${fmt(r.col.Pu, 0)} kN</span>
+                  <span class="text-[var(--muted-foreground)]">Kapasitas φPn,max</span><span class="font-mono text-right font-medium">${fmt(r.col.phiPn, 0)} kN</span>
+                  <span class="text-[var(--muted-foreground)]">Rasio Pu/(f'c·Ag)</span><span class="font-mono text-right">${r.col.seismicAxialRatio.toFixed(2)}</span>
+                  <span class="text-[var(--muted-foreground)]">Tul. Utama / Sengk.</span><span class="font-mono text-right font-medium">${r.col.n} D${r.col.dia} · ${r.col.tie}</span>
+                </div>
+                ${dcrBar("DCR Tekan Aksial", r.col.dcrAxial)}
+                ${dcrBar("Indeks Daktilitas (target ≤ 0.35)", r.col.seismicAxialRatio / 0.45)}
+              </div>
+            </div>
+          </div>
+
+          <!-- PELAT -->
+          <div class="p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold">Pelat Lantai — Sistem ${r.slab.type}</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Rasio β = Ly/Lx = ${r.slab.betaSpan.toFixed(2)} · Tebal min SNI = ${Math.ceil(r.slab.tSlabMin)} mm</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium ${r.slab.status.cls}">${r.slab.status.label}</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+              ${svgSlabSection(r.slab)}
+              <div class="w-full space-y-2 text-xs">
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1 tabular-nums">
+                  <span class="text-[var(--muted-foreground)]">Beban qu</span><span class="font-mono text-right">${fmt(r.slab.qu, 2)} kN/m²</span>
+                  <span class="text-[var(--muted-foreground)]">Momen Mu</span><span class="font-mono text-right">${fmt(r.slab.Mu, 2)} kNm/m</span>
+                  <span class="text-[var(--muted-foreground)]">Kapasitas φMn</span><span class="font-mono text-right">${fmt(r.slab.phiMn, 2)} kNm/m</span>
+                  <span class="text-[var(--muted-foreground)]">As perlu / pasang</span><span class="font-mono text-right">${fmt(r.slab.AsReq, 0)} / ${fmt(r.slab.AsProv, 0)} mm²</span>
+                  <span class="text-[var(--muted-foreground)]">Tulangan Utama</span><span class="font-mono text-right font-medium">D${r.slab.dia}-${r.slab.spacing}</span>
+                </div>
+                ${dcrBar("DCR Lentur Pelat", r.slab.dcrFlex)}
+                ${dcrBar("Rasio Tebal Minimum", r.slab.dcrThick)}
+              </div>
+            </div>
+          </div>
+
+          <!-- FONDASI -->
+          <div class="p-4 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold">Fondasi Footplat</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Ukuran ${r.foot.B}×${r.foot.L}×${r.foot.t} mm · Luas perlu ${r.foot.Areq.toFixed(2)} m²</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium ${r.foot.status.cls}">${r.foot.status.label}</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+              ${svgFootSection(r.foot, r.col)}
+              <div class="w-full space-y-2 text-xs">
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1 tabular-nums">
+                  <span class="text-[var(--muted-foreground)]">Beban Servis Total</span><span class="font-mono text-right">${fmt(r.foot.Ps_foot, 0)} kN</span>
+                  <span class="text-[var(--muted-foreground)]">Teg. Tanah σ / q_all</span><span class="font-mono text-right">${fmt(r.foot.qActual, 1)} / ${fmt(r.foot.qAllow, 0)} kPa</span>
+                  <span class="text-[var(--muted-foreground)]">Geser Pons Vu / φVc</span><span class="font-mono text-right">${fmt(r.foot.Vu_punch, 0)} / ${fmt(r.foot.phiVc_punch, 0)} kN</span>
+                  <span class="text-[var(--muted-foreground)]">Momen Muka Kolom</span><span class="font-mono text-right">${fmt(r.foot.Mu, 1)} kNm/m</span>
+                  <span class="text-[var(--muted-foreground)]">Tulangan Telapak</span><span class="font-mono text-right font-medium">D${r.foot.dia}-${r.foot.spacing}</span>
+                </div>
+                ${dcrBar("DCR Daya Dukung Tanah", r.foot.dcrBearing)}
+                ${dcrBar("DCR Geser Pons", r.foot.dcrPunch)}
+                ${Math.max(r.foot.B, r.foot.L) >= 3000 ? `<div class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">Catatan: Dimensi ≥ 3.0 m — pada praktik lapangan pertimbangkan fondasi dalam (tiang pancang / bore pile).</div>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Engineering Diagrams Tab
+        document.getElementById("bmdSubtitle").textContent = `Bentang ${r.beam.L.toFixed(1)} m (${r.beam.dirLabel}) · qu = ${fmt(r.beam.qu, 1)} kN/m`;
+        document.getElementById("svgBmdWrap").innerHTML = renderBmdSfdSvg(r.beam);
+        document.getElementById("eqChartSubtitle").textContent = `SDS = ${state.SDS.toFixed(2)}g · SD1 = ${state.SD1.toFixed(2)}g · Ta = ${r.seismic.Ta.toFixed(2)} dtk · k = ${r.seismic.kExp.toFixed(2)}`;
+        document.getElementById("svgEqWrap").innerHTML = renderSeismicChartSvg(r.seismic);
+        document.getElementById("svgVolWrap").innerHTML = renderVolumeBarSvg(r.boq);
+
+        // BOQ Table
+        document.getElementById("boqTableBody").innerHTML = r.boq.items.map((it) => `
+          <tr class="hover:bg-[var(--background)]/70">
+            <td class="px-3 py-2 font-medium">${it.name}</td>
+            <td class="px-3 py-2 text-right font-mono">${fmt(it.conc, 2)}</td>
+            <td class="px-3 py-2 text-right font-mono">${fmt(it.steel, 0)}</td>
+            <td class="px-3 py-2 text-right font-mono">${fmt(it.form, 1)}</td>
+            <td class="px-3 py-2 text-right font-mono font-medium">${fmtRp(it.cost)}</td>
+          </tr>
+        `).join("");
+        document.getElementById("boqTableFoot").innerHTML = `
+          <tr>
+            <td class="px-3 py-2.5">TOTAL STRUKTUR KASAR</td>
+            <td class="px-3 py-2.5 text-right font-mono">${fmt(r.boq.volTotal, 2)}</td>
+            <td class="px-3 py-2.5 text-right font-mono">${fmt(r.boq.steelTotal, 0)}</td>
+            <td class="px-3 py-2.5 text-right font-mono">${fmt(r.boq.formTotal, 1)}</td>
+            <td class="px-3 py-2.5 text-right font-mono">${fmtRp(r.boq.totalCost)}</td>
+          </tr>
+        `;
+        document.getElementById("costPerM2Box").innerHTML = `
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">Estimasi Biaya Struktur</div>
+            <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtRp(r.boq.totalCost)}</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">Biaya per m² Lantai</div>
+            <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmtRp(r.boq.costPerM2)}/m²</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">Rasio Pembesian Rata-rata</div>
+            <div class="text-base font-semibold font-mono tabular-nums mt-0.5">${fmt(r.boq.steelTotal / r.boq.volTotal, 1)} kg/m³</div>
+          </div>
+        `;
+      }
+
+      function updateAll() {
+        calcResult = computeAll(state);
+        renderUI();
+        render3D();
+      }
+
+      /* ===========================================================
+         INPUT BINDINGS
+      =========================================================== */
+      const inputIds = [
+        "nFloors", "bayX", "Lx", "bayY", "Ly", "hGround", "hFloor",
+        "fc", "fy", "qL", "qSDL", "qWall", "qLr", "qAllow",
+        "bBeam", "hBeam", "bCol", "hCol", "tSlab",
+        "Bfoot", "Lfoot", "tFoot", "SDS", "SD1", "R", "Ie"
+      ];
+
+      function syncInputsFromState() {
+        inputIds.forEach((k) => {
+          const el = document.getElementById(`in-${k}`);
+          if (el) el.value = state[k];
+        });
+        const occ = document.getElementById("in-occupancy");
+        if (occ && state.occupancy) occ.value = state.occupancy;
+      }
+
+      inputIds.forEach((k) => {
+        const el = document.getElementById(`in-${k}`);
+        if (!el) return;
+        el.addEventListener("input", () => {
+          const val = parseFloat(el.value);
+          if (!isNaN(val)) {
+            state[k] = val;
+            if (k === "nFloors") state.sliceFloor = val;
+            updateAll();
+          }
+        });
+      });
+
+      document.getElementById("in-occupancy").addEventListener("change", (e) => {
+        state.qL = parseFloat(e.target.value);
+        document.getElementById("in-qL").value = state.qL;
+        updateAll();
+      });
+
+      document.getElementById("in-city").addEventListener("change", (e) => {
+        const [sds, sd1] = e.target.value.split(",").map(Number);
+        state.SDS = sds;
+        state.SD1 = sd1;
+        document.getElementById("in-SDS").value = sds;
+        document.getElementById("in-SD1").value = sd1;
+        updateAll();
+      });
+
+      ["conc", "steel", "form"].forEach((p) => {
+        document.getElementById(`price-${p}`).addEventListener("input", (e) => {
+          const v = parseFloat(e.target.value);
+          if (!isNaN(v) && v >= 0) {
+            state[p === "conc" ? "priceConc" : (p === "steel" ? "priceSteel" : "priceForm")] = v;
+            updateAll();
+          }
+        });
+      });
+
+      document.getElementById("sliceFloor").addEventListener("input", (e) => {
+        state.sliceFloor = parseInt(e.target.value, 10);
+        document.getElementById("lbl-sliceFloor").textContent =
+          state.sliceFloor === 0 ? "Fondasi" : (state.sliceFloor === state.nFloors ? "Semua" : `Lt. 1–${state.sliceFloor}`);
+        render3D();
+      });
+
+      document.getElementById("btnAutoSize").addEventListener("click", applyAutoSize);
+      document.getElementById("btnToggleQuake").addEventListener("click", toggleQuakeAnim);
+
+      // Presets
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          Object.assign(state, p);
+          state.sliceFloor = p.nFloors;
+          state.selectedEl = null;
+          showInspector(null);
+          cam.panX = 0; cam.panY = 0; cam.zoom = 1.0;
+          syncInputsFromState();
+          updateAll();
+        });
+      });
+
+      // Parameter sidebar tabs
+      document.querySelectorAll(".ptab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".ptab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          ["geo", "mat", "dim", "eq"].forEach((t) => {
+            document.getElementById(`ptab-${t}`).classList.toggle("hidden", t !== btn.dataset.ptab);
+          });
+        });
+      });
+
+      // Main deck tabs
+      document.querySelectorAll(".mtab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".mtab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          ["summary", "elements", "diagrams", "boq"].forEach((t) => {
+            document.getElementById(`mtab-${t}`).classList.toggle("hidden", t !== btn.dataset.mtab);
+          });
+        });
+      });
+
+      // View mode buttons
+      document.querySelectorAll(".vmode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".vmode-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.viewMode = btn.dataset.vmode;
+          document.getElementById("dcrLegend").classList.toggle("hidden", state.viewMode !== "dcr");
+          render3D();
+        });
+      });
+
+      // Layer toggles
+      document.querySelectorAll(".layer-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ly = btn.dataset.layer;
+          state.layers[ly] = !state.layers[ly];
+          btn.classList.toggle("active", state.layers[ly]);
+          render3D();
+        });
+      });
+
+      // Camera view shortcuts
+      document.querySelectorAll(".cam-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          cam.panX = 0; cam.panY = 0;
+          const v = btn.dataset.cam;
+          if (v === "iso") { cam.yaw = -0.68; cam.pitch = 0.46; cam.zoom = 1.0; }
+          if (v === "front") { cam.yaw = 0; cam.pitch = 0.04; cam.zoom = 1.05; }
+          if (v === "side") { cam.yaw = Math.PI / 2; cam.pitch = 0.04; cam.zoom = 1.05; }
+          if (v === "top") { cam.yaw = 0; cam.pitch = 1.46; cam.zoom = 1.08; }
+          render3D();
+        });
+      });
+
+      // Mobile sidebar toggle
+      document.getElementById("toggleSidebarMobile").addEventListener("click", () => {
+        const panel = document.getElementById("paramPanel");
+        panel.classList.toggle("hidden");
+        panel.classList.toggle("flex");
+      });
+
+      // Export CSV
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        const rows = [["Elemen", "Beton (m3)", "Besi (kg)", "Bekisting (m2)", "Subtotal (Rp)"]];
+        calcResult.boq.items.forEach((it) => {
+          rows.push([it.name, it.conc.toFixed(2), Math.round(it.steel), it.form.toFixed(1), Math.round(it.cost)]);
+        });
+        rows.push(["TOTAL", calcResult.boq.volTotal.toFixed(2), Math.round(calcResult.boq.steelTotal), calcResult.boq.formTotal.toFixed(1), Math.round(calcResult.boq.totalCost)]);
+        const csv = rows.map((r) => r.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `RAB_StruktuRA_${state.nFloors}Lt.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+      // Live resize & theme change sync
+      window.addEventListener("resize", () => render3D());
+      window.addEventListener("themechange", () => render3D());
+
+      // Initial render
+      syncInputsFromState();
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
