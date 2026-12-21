@@ -91,6 +91,129 @@
       .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
     }
+
+    /* Explicit Dark / Light theme overrides when user toggles */
+    html[data-theme="dark"] {
+      --background: #0b111b;
+      --content: #0e1522;
+      --card: #131c2b;
+      --card-border: #253145;
+      --border: #263348;
+      --foreground: #e7edf6;
+      --muted-foreground: #8fa0b7;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --accent: #1d2b44;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #3b82f6;
+      --chart-2: #10b981;
+      --chart-3: #f59e0b;
+      --chart-4: #8b5cf6;
+      color-scheme: dark;
+    }
+    html[data-theme="light"] {
+      --background: #f1f5f9;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --card-border: #d7e0eb;
+      --border: #d3dce7;
+      --foreground: #0f172a;
+      --muted-foreground: #52637a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #dbeafe;
+      --link: #1d4ed8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #059669;
+      --chart-3: #d97706;
+      --chart-4: #7c3aed;
+      color-scheme: light;
+    }
+
+    /* Smooth UI transitions */
+    body, header, aside, section, .fab-btn {
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.18s ease;
+    }
+    .fab-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    .fab-btn:hover { transform: translateY(-2px) scale(1.04); }
+    .fab-btn:active { transform: scale(0.96); }
+    .fab-tooltip {
+      position: absolute;
+      right: calc(100% + 10px);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(6px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .fab-btn:hover .fab-tooltip {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Splash & Screensaver transitions */
+    .earth-overlay {
+      background: radial-gradient(ellipse at 50% 45%, #0c192f 0%, #050a14 58%, #02040a 100%);
+      color: #f1f5f9;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    .earth-overlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .glass-dark {
+      background: rgba(12, 20, 36, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-fade-up { animation: fadeSlideUp 0.45s ease both; }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 55%, transparent); }
+      70% { box-shadow: 0 0 0 11px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    .fab-pulse { animation: pulseRing 2.6s infinite; }
+    .arabic-text {
+      font-family: "Amiri", "Traditional Arabic", "Scheherazade New", "Geeza Pro", serif;
+      line-height: 1.85;
+      direction: rtl;
+    }
+    .modal-backdrop {
+      background: rgba(2, 6, 16, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .quote-fade {
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .quote-fade.swapping {
+      opacity: 0;
+      transform: translateY(6px);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -127,6 +250,21 @@
         <div id="globalStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-medium tabular-nums status-badge-ok whitespace-nowrap">
           AMAN · DCR 0.00
         </div>
+        <button id="btnThemeToggle" title="Ganti Mode Terang / Gelap" class="px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] flex items-center gap-1 whitespace-nowrap">
+          <svg id="themeIconSun" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span id="themeLabel" class="hidden sm:inline">Tema</span>
+        </button>
+        <button id="btnProgrammer" title="Info Programmer & Aplikasi" class="px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] flex items-center gap-1 whitespace-nowrap font-medium">
+          <svg class="w-3.5 h-3.5 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+          <span class="hidden sm:inline">Programmer</span>
+        </button>
         <button id="toggleSidebarMobile" class="lg:hidden px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium">
           Parameter
         </button>
@@ -521,6 +659,7 @@
             <button data-layer="footing" class="layer-btn pill-toggle active px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Fondasi</button>
             <button data-layer="grid" class="layer-btn pill-toggle active px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">As Grid</button>
             <button data-layer="quake" class="layer-btn pill-toggle active px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Panah Gempa</button>
+            <button data-layer="moment3d" class="layer-btn pill-toggle px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">Momen 3D</button>
           </div>
           <div id="vp-stats" class="font-mono text-[var(--muted-foreground)] tabular-nums">
             20 Kolom · 155 Balok · 60 Panel Pelat
@@ -688,6 +827,290 @@
     </div>
   </main>
 
+  <!-- =========================================================
+       FLOATING ACTION BUTTON STACK (RUN, CHATBOT, SCREENSAVER, FULLSCREEN)
+  ========================================================== -->
+  <div id="fabStack" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-2.5 no-print">
+    <!-- Fullscreen -->
+    <button id="fabFullscreen" class="fab-btn w-10 h-10 sm:w-11 sm:h-11 bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" aria-label="Layar Penuh">
+      <span class="fab-tooltip px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] shadow-md">Layar Penuh</span>
+      <svg id="fsIconExpand" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+      </svg>
+      <svg id="fsIconCompress" class="w-4 h-4 sm:w-5 sm:h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+      </svg>
+    </button>
+
+    <!-- Screensaver 3D Bumi -->
+    <button id="fabScreensaver" class="fab-btn w-10 h-10 sm:w-11 sm:h-11 bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" aria-label="Screensaver Bumi 3D">
+      <span class="fab-tooltip px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] shadow-md">Screensaver Bumi 3D</span>
+      <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[var(--chart-2)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+    </button>
+
+    <!-- Chatbot Pintar -->
+    <button id="fabChatbot" class="fab-btn w-11 h-11 sm:w-12 sm:h-12 bg-[var(--card)] border-2 border-[var(--primary)] text-[var(--primary)]" aria-label="Asisten AI Chatbot">
+      <span class="fab-tooltip px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] shadow-md">Chatbot Pintar AI</span>
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        <circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/>
+      </svg>
+      <span class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[var(--success)] border-2 border-[var(--card)]"></span>
+    </button>
+
+    <!-- Run Analisis (Primary) -->
+    <button id="fabRunAnalysis" class="fab-btn fab-pulse w-12 h-12 sm:w-14 sm:h-14 bg-[var(--primary)] text-[var(--primary-foreground)]" aria-label="Run Analisis Struktur">
+      <span class="fab-tooltip px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shadow-md">Run Analisis & Momen 3D</span>
+      <svg class="w-5 h-5 sm:w-6 sm:h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="6 4 20 12 6 20 6 4"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       FLOATING SMART CHATBOT PANEL
+  ========================================================== -->
+  <div id="chatbotPanel" class="hidden fixed bottom-20 right-3 sm:right-20 z-50 w-[calc(100vw-1.5rem)] sm:w-[410px] max-h-[78vh] flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl overflow-hidden no-print">
+    <!-- Chat Header -->
+    <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2 bg-[var(--background)]/80">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 font-bold text-xs">AI</div>
+        <div class="min-w-0">
+          <div class="text-sm font-semibold truncate">Asisten Struktur Pintar</div>
+          <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[var(--success)]"></span>
+            Visual SVG · Wikipedia · Google · AI
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="chatClear" title="Bersihkan percakapan" class="px-2 py-1 text-xs rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Reset</button>
+        <button id="chatClose" class="px-2 py-1 text-xs rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+    </div>
+
+    <!-- Quick Chips -->
+    <div class="px-3 py-2 border-b border-[var(--border)] flex items-center gap-1.5 overflow-x-auto scroll-thin bg-[var(--card)] text-xs">
+      <button data-ask="Bagaimana status keamanan struktur gedung saya sekarang?" class="chat-chip px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] whitespace-nowrap">Cek Keamanan</button>
+      <button data-ask="Jelaskan momen balok induk dan gambar penampangnya" class="chat-chip px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] whitespace-nowrap">Balok & Momen</button>
+      <button data-ask="Jelaskan desain kolom dan beban aksial gedung ini" class="chat-chip px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] whitespace-nowrap">Kolom Utama</button>
+      <button data-ask="Bagaimana gaya gempa SNI 1726 pada gedung ini?" class="chat-chip px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] whitespace-nowrap">Gempa SNI 1726</button>
+      <button data-ask="Jelaskan pelat lantai dua arah dan satu arah" class="chat-chip px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] whitespace-nowrap">Pelat Lantai</button>
+      <button data-ask="Jelaskan fondasi footplat dan geser pons" class="chat-chip px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] whitespace-nowrap">Fondasi</button>
+      <button data-ask="Berapa estimasi RAB dan volume beton besi?" class="chat-chip px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] whitespace-nowrap">RAB & Volume</button>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="chatMessages" class="flex-1 p-3 space-y-3 overflow-y-auto scroll-thin bg-[var(--background)]/40"></div>
+
+    <!-- Input Form -->
+    <form id="chatForm" class="p-2.5 border-t border-[var(--border)] bg-[var(--card)] flex items-center gap-2">
+      <input id="chatInput" type="text" placeholder="Tanya balok, kolom, gempa, SNI, RAB..." autocomplete="off"
+        class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] outline-none focus:border-[var(--primary)]" />
+      <button type="submit" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 shrink-0">Kirim</button>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       PROGRAMMER / DEVELOPER INFO MODAL
+  ========================================================== -->
+  <div id="programmerModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5 no-print">
+    <div class="w-full max-w-lg bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl overflow-hidden anim-fade-up">
+      <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-2 bg-[var(--background)]/70">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[var(--primary)]/15 border border-[var(--primary)]/35 flex items-center justify-center text-[var(--primary)]">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold">Panel Programmer & Spesifikasi Aplikasi</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">StruktuRA 3D Pro · Versi 2.0 (2026)</p>
+          </div>
+        </div>
+        <button id="progClose" class="px-2 py-1 rounded-md border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs max-h-[75vh] overflow-y-auto scroll-thin">
+        <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-base shrink-0">SR</div>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold">Tim Pengembang StruktuRA 3D</div>
+            <div class="text-[var(--muted-foreground)]">Teknik Sipil & Rekayasa Perangkat Lunak Interaktif · Indonesia</div>
+            <div class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full status-badge-ok font-mono">● Engine Aktif · 60 FPS Canvas</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">Standar Acuan</div>
+            <ul class="text-[var(--muted-foreground)] space-y-0.5">
+              <li>• SNI 2847:2019 (Beton)</li>
+              <li>• SNI 1727:2020 (Beban)</li>
+              <li>• SNI 1726:2019 (Gempa)</li>
+              <li>• Kalender Umm al-Qura</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">Teknologi Inti</div>
+            <ul class="text-[var(--muted-foreground)] space-y-0.5">
+              <li>• Custom 3D CAD Canvas</li>
+              <li>• Procedural 3D Earth Globe</li>
+              <li>• SVG Penampang & BMD/SFD</li>
+              <li>• AI Knowledge Engine + Links</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+          <div class="font-semibold text-[var(--foreground)]">Diagnostik Sistem Langsung</div>
+          <div id="progDiagnostics" class="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[var(--muted-foreground)] tabular-nums"></div>
+        </div>
+
+        <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+          <div class="font-semibold text-[var(--foreground)]">Pintasan Keyboard</div>
+          <div class="grid grid-cols-2 gap-1.5 text-[var(--muted-foreground)]">
+            <div><kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] font-mono">R</kbd> Run Analisis</div>
+            <div><kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] font-mono">T</kbd> Ganti Tema Gelap/Terang</div>
+            <div><kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] font-mono">F</kbd> Mode Layar Penuh</div>
+            <div><kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] font-mono">S</kbd> Screensaver Bumi 3D</div>
+            <div><kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] font-mono">C</kbd> Buka/Tutup Chatbot</div>
+            <div><kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] font-mono">Esc</kbd> Tutup Overlay</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <button id="progReplaySplash" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium">Putar Ulang Intro Bumi 3D</button>
+          <button id="progOpenScreen" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">Buka Screensaver</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       RUN ANALYSIS MODAL (SOLVER PROGRESS & 3D MOMENT SUMMARY)
+  ========================================================== -->
+  <div id="analysisModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5 no-print">
+    <div class="w-full max-w-md bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl overflow-hidden anim-fade-up">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between bg-[var(--background)]/70">
+        <div class="flex items-center gap-2">
+          <span id="analysisSpinner" class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--primary)]"></span>
+          <h2 id="analysisTitle" class="text-sm font-semibold">Menjalankan Analisis Struktur 3D</h2>
+        </div>
+        <button id="analysisClose" class="px-2 py-0.5 rounded-md border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="space-y-1.5">
+          <div class="flex justify-between">
+            <span id="analysisStageText" class="font-medium text-[var(--foreground)]">Inisialisasi model 3D...</span>
+            <span id="analysisPct" class="font-mono tabular-nums font-semibold">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--border)] overflow-hidden">
+            <div id="analysisBar" class="h-full rounded-full bg-[var(--primary)] transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div id="analysisStepsList" class="space-y-1.5 text-[var(--muted-foreground)]"></div>
+
+        <div id="analysisResultBox" class="hidden space-y-3 pt-2 border-t border-[var(--border)]">
+          <div id="analysisStatusPill" class="px-3 py-1.5 rounded-lg text-center font-semibold status-badge-ok">
+            ANALISIS SELESAI — STRUKTUR AMAN
+          </div>
+          <div id="analysisMetricsGrid" class="grid grid-cols-2 gap-2 tabular-nums"></div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Diagram <strong>Momen 3D (BMD)</strong> telah diaktifkan langsung di atas balok pada viewport 3D (merah = momen negatif tumpuan, biru = momen positif lapangan).
+          </p>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button id="analysisGoDiagram" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium">Lihat Diagram 2D</button>
+            <button id="analysisOk" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">Inspeksi Model 3D</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SPLASH LOADING SCREEN — 3D EARTH + MASEHI & HIJRIYAH
+  ========================================================== -->
+  <div id="splashOverlay" class="earth-overlay fixed inset-0 z-[70] flex flex-col items-center justify-center p-4 sm:p-6 overflow-hidden no-print">
+    <canvas id="earthSplashCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+    <div class="relative z-10 flex flex-col items-center text-center max-w-md w-full space-y-4 pointer-events-none">
+      <!-- Live DateTime Pill -->
+      <div class="glass-dark rounded-2xl px-4 py-2.5 space-y-0.5 anim-fade-up">
+        <div id="splashClock" class="text-2xl sm:text-3xl font-semibold tracking-wider font-mono tabular-nums text-white">--:--:--</div>
+        <div id="splashMasehi" class="text-xs sm:text-sm text-sky-200 font-medium">Memuat kalender Masehi...</div>
+        <div id="splashHijri" class="text-xs text-emerald-300 font-medium">Memuat kalender Hijriyah...</div>
+      </div>
+
+      <!-- Spacer letting 3D Earth breathe in center -->
+      <div class="h-36 sm:h-48"></div>
+
+      <!-- Branding & Progress -->
+      <div class="glass-dark rounded-2xl px-5 py-4 w-full space-y-3 pointer-events-auto anim-fade-up">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">StruktuRA 3D Pro</h1>
+          <p class="text-xs text-slate-300">Pemodelan & Analisis Struktur Gedung · SNI 2847 · 1727 · 1726</p>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs text-slate-300">
+            <span id="splashStatus">Menyiapkan mesin grafis 3D...</span>
+            <span id="splashPct" class="font-mono tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+            <div id="splashBar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-emerald-400 transition-all duration-150" style="width:0%"></div>
+          </div>
+        </div>
+        <button id="splashSkipBtn" class="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium text-white transition">
+          Masuk ke Aplikasi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCREENSAVER — 3D EARTH + QUOTES/DOA + MASEHI & HIJRIYAH
+  ========================================================== -->
+  <div id="screensaverOverlay" class="earth-overlay fade-out fixed inset-0 z-[65] flex flex-col justify-between p-4 sm:p-8 overflow-hidden no-print">
+    <canvas id="earthSaverCanvas" class="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+    <!-- Top Clocks -->
+    <div class="relative z-10 flex flex-wrap items-start justify-between gap-3 pointer-events-none">
+      <div class="glass-dark rounded-2xl px-4 py-3 space-y-0.5">
+        <div id="saverClock" class="text-3xl sm:text-5xl font-semibold tracking-wider font-mono tabular-nums text-white leading-none">--:--:--</div>
+        <div id="saverMasehi" class="text-xs sm:text-sm text-sky-200 font-medium pt-1">Memuat...</div>
+        <div id="saverHijri" class="text-xs sm:text-sm text-emerald-300 font-medium">Memuat...</div>
+      </div>
+
+      <button id="saverCloseBtn" class="pointer-events-auto glass-dark px-3.5 py-2 rounded-xl text-xs font-medium text-white hover:bg-white/15 transition flex items-center gap-1.5">
+        <span>Kembali ke Aplikasi</span>
+        <span>✕</span>
+      </button>
+    </div>
+
+    <!-- Bottom Quotes, Motivation & Doa Card -->
+    <div class="relative z-10 max-w-2xl w-full mx-auto">
+      <div class="glass-dark rounded-2xl px-5 py-4 sm:px-6 sm:py-5 text-center space-y-2.5">
+        <div class="flex items-center justify-center gap-2">
+          <span id="saverBadge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">Doa Pilihan</span>
+        </div>
+        <div id="saverQuoteWrap" class="quote-fade space-y-2">
+          <div id="saverArabic" class="arabic-text text-xl sm:text-2xl text-amber-100"></div>
+          <div id="saverLatin" class="text-xs italic text-sky-200/90"></div>
+          <div id="saverText" class="text-sm sm:text-base font-medium text-white leading-relaxed"></div>
+          <div id="saverSource" class="text-xs text-slate-300"></div>
+        </div>
+        <div class="flex items-center justify-center gap-2 pt-1">
+          <button id="saverPrev" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white border border-white/15">‹ Sebelumnya</button>
+          <button id="saverNext" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white border border-white/15">Berikutnya ›</button>
+        </div>
+        <div class="text-xs text-slate-400">Seret layar untuk memutar Bumi 3D · Tekan Esc atau klik Kembali untuk melanjutkan</div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       "use strict";
@@ -737,7 +1160,7 @@
         priceSteel: 16500,
         priceForm: 225000,
         viewMode: "solid",
-        layers: { slab: true, beam: true, column: true, footing: true, grid: true, quake: true },
+        layers: { slab: true, beam: true, column: true, footing: true, grid: true, quake: true, moment3d: false },
         sliceFloor: 5,
         quakeActive: false,
         selectedEl: null,
@@ -1848,6 +2271,104 @@
           });
         }
 
+        // 3D Bending Moment Diagram (BMD) Overlay on beams
+        if (state.layers.moment3d && calcResult.beam) {
+          const bm = calcResult.beam;
+          const mNeg = bm.Mu_neg;
+          const mPos = bm.Mu_pos;
+          const mMax = Math.max(mNeg, mPos, 1);
+          const amp = clamp(state.hFloor * 0.28, 0.75, 1.35);
+          const negCol = tc.isLight ? "rgba(220,38,38,0.28)" : "rgba(248,113,113,0.34)";
+          const posCol = tc.isLight ? "rgba(37,99,235,0.26)" : "rgba(96,165,250,0.32)";
+          const negStroke = tc.error;
+          const posStroke = tc.primary;
+          const segs = 12;
+
+          const drawBeamBmd3D = (x0, y0, x1, y1, zTop, scaleF, showLbl) => {
+            const zRef = zTop - hBm * 0.35;
+            const dxS = swayFn(zTop);
+            const ptsBase = [];
+            const ptsCurve = [];
+            for (let i = 0; i <= segs; i++) {
+              const t = i / segs;
+              const bx = x0 + (x1 - x0) * t + dxS;
+              const by = y0 + (y1 - y0) * t;
+              const m = -mNeg + 4 * t * (1 - t) * (mNeg + mPos); // neg at ends, pos midspan
+              const dz = -(m / mMax) * amp * scaleF; // negative moment UP, positive moment DOWN
+              ptsBase.push(project3D([bx, by, zRef], cw, ch, center, scale));
+              ptsCurve.push(project3D([bx, by, zRef + dz], cw, ch, center, scale));
+            }
+            // Filled polygon (split into neg & pos look via gradient or simple loop)
+            for (let i = 0; i < segs; i++) {
+              const tMid = (i + 0.5) / segs;
+              const mMid = -mNeg + 4 * tMid * (1 - tMid) * (mNeg + mPos);
+              ctx.beginPath();
+              ctx.moveTo(ptsBase[i].x, ptsBase[i].y);
+              ctx.lineTo(ptsCurve[i].x, ptsCurve[i].y);
+              ctx.lineTo(ptsCurve[i + 1].x, ptsCurve[i + 1].y);
+              ctx.lineTo(ptsBase[i + 1].x, ptsBase[i + 1].y);
+              ctx.closePath();
+              ctx.fillStyle = mMid < 0 ? negCol : posCol;
+              ctx.fill();
+            }
+            // Curve outline
+            ctx.beginPath();
+            ctx.moveTo(ptsCurve[0].x, ptsCurve[0].y);
+            for (let i = 1; i <= segs; i++) ctx.lineTo(ptsCurve[i].x, ptsCurve[i].y);
+            ctx.strokeStyle = negStroke;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Highlight positive bottom half line
+            ctx.beginPath();
+            let started = false;
+            for (let i = 0; i <= segs; i++) {
+              const t = i / segs;
+              const m = -mNeg + 4 * t * (1 - t) * (mNeg + mPos);
+              if (m >= 0) {
+                if (!started) { ctx.moveTo(ptsCurve[i].x, ptsCurve[i].y); started = true; }
+                else ctx.lineTo(ptsCurve[i].x, ptsCurve[i].y);
+              }
+            }
+            if (started) {
+              ctx.strokeStyle = posStroke;
+              ctx.lineWidth = 1.7;
+              ctx.stroke();
+            }
+
+            if (showLbl) {
+              ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "bottom";
+              ctx.fillStyle = negStroke;
+              ctx.fillText(`-${fmt(mNeg, 0)} kNm`, ptsCurve[0].x, ptsCurve[0].y - 3);
+              ctx.textBaseline = "top";
+              ctx.fillStyle = posStroke;
+              const mid = Math.floor(segs / 2);
+              ctx.fillText(`+${fmt(mPos, 0)} kNm`, ptsCurve[mid].x, ptsCurve[mid].y + 3);
+            }
+          };
+
+          for (let fl = 1; fl <= sliceMax; fl++) {
+            const zTop = g.elev[fl];
+            // Front & interior X beams (reduce clutter on very tall buildings)
+            const yRows = sliceMax > 5 ? [0, g.nColY - 1] : Array.from({ length: g.nColY }, (_, k) => k);
+            yRows.forEach((iy) => {
+              for (let ix = 0; ix < state.bayX; ix++) {
+                const isLbl = fl === sliceMax && iy === 0 && ix === Math.floor(state.bayX / 2);
+                drawBeamBmd3D(ix * state.Lx, iy * state.Ly, (ix + 1) * state.Lx, iy * state.Ly, zTop, 1.0, isLbl);
+              }
+            });
+            // Side Y beams
+            const xCols = [0, g.nColX - 1];
+            xCols.forEach((ix) => {
+              for (let iy = 0; iy < state.bayY; iy++) {
+                drawBeamBmd3D(ix * state.Lx, iy * state.Ly, ix * state.Lx, (iy + 1) * state.Ly, zTop, 0.78, false);
+              }
+            });
+          }
+        }
+
         // Small axis gizmo bottom-right corner
         const gx = cw - 42, gy = ch - (state.viewMode === "dcr" ? 86 : 42);
         const axes = [
@@ -2662,9 +3183,925 @@
       window.addEventListener("resize", () => render3D());
       window.addEventListener("themechange", () => render3D());
 
-      // Initial render
+      /* ===========================================================
+         1. DARK / LIGHT THEME TOGGLE
+      =========================================================== */
+      function detectInitialTheme() {
+        const attr = document.documentElement.getAttribute("data-theme");
+        if (attr === "light" || attr === "dark") return attr;
+        if (document.documentElement.classList.contains("light")) return "light";
+        const tc = getThemeColors();
+        return tc.isLight ? "light" : "dark";
+      }
+
+      function applyTheme(mode) {
+        document.documentElement.setAttribute("data-theme", mode);
+        document.documentElement.classList.toggle("light", mode === "light");
+        document.documentElement.classList.toggle("dark", mode === "dark");
+        const sun = document.getElementById("themeIconSun");
+        const moon = document.getElementById("themeIconMoon");
+        const lbl = document.getElementById("themeLabel");
+        if (sun && moon) {
+          sun.classList.toggle("hidden", mode !== "dark");
+          moon.classList.toggle("hidden", mode === "dark");
+        }
+        if (lbl) lbl.textContent = mode === "dark" ? "Terang" : "Gelap";
+        window.dispatchEvent(new Event("themechange"));
+        render3D();
+      }
+
+      let currentTheme = detectInitialTheme();
+      document.getElementById("btnThemeToggle").addEventListener("click", () => {
+        currentTheme = currentTheme === "dark" ? "light" : "dark";
+        applyTheme(currentTheme);
+      });
+      // Initialize icon state without overriding host theme until clicked
+      (() => {
+        const sun = document.getElementById("themeIconSun");
+        const moon = document.getElementById("themeIconMoon");
+        const lbl = document.getElementById("themeLabel");
+        if (sun && moon) {
+          sun.classList.toggle("hidden", currentTheme !== "dark");
+          moon.classList.toggle("hidden", currentTheme === "dark");
+        }
+        if (lbl) lbl.textContent = currentTheme === "dark" ? "Terang" : "Gelap";
+      })();
+
+      /* ===========================================================
+         2. FULLSCREEN TOGGLE
+      =========================================================== */
+      function updateFsIcon() {
+        const isFs = Boolean(document.fullscreenElement);
+        document.getElementById("fsIconExpand").classList.toggle("hidden", isFs);
+        document.getElementById("fsIconCompress").classList.toggle("hidden", !isFs);
+      }
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          const fn = document.documentElement.requestFullscreen;
+          if (fn) {
+            fn.call(document.documentElement).catch(() => {
+              // Fallback: subtle visual hint if iframe restricts fullscreen
+              document.getElementById("fabFullscreen").setAttribute("title", "Browser membatasi fullscreen pada mode preview");
+            });
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+      document.getElementById("fabFullscreen").addEventListener("click", toggleFullscreen);
+      document.addEventListener("fullscreenchange", updateFsIcon);
+
+      /* ===========================================================
+         3. MASEHI & HIJRIYAH LIVE CLOCKS (INDONESIAN)
+      =========================================================== */
+      const HIJRI_MONTHS_ID = [
+        "Muharram", "Safar", "Rabiul Awal", "Rabiul Akhir",
+        "Jumadil Awal", "Jumadil Akhir", "Rajab", "Syakban",
+        "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"
+      ];
+
+      function gregorianToHijriFallback(date) {
+        // Tabular Kuwaiti/Islamic civil fallback if Intl Islamic locale unavailable
+        let day = date.getDate();
+        let month = date.getMonth();
+        let year = date.getFullYear();
+        let m = month + 1;
+        let y = year;
+        if (m < 3) { y -= 1; m += 12; }
+        let a = Math.floor(y / 100);
+        let b = 2 - a + Math.floor(a / 4);
+        let jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524;
+        let z = jd - 1948440 + 10632;
+        let n = Math.floor((z - 1) / 10631);
+        z = z - 10631 * n + 354;
+        let j = (Math.floor((10985 - z) / 5316)) * (Math.floor((50 * z) / 17719))
+          + (Math.floor(z / 5670)) * (Math.floor((43 * z) / 15238));
+        z = z - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50))
+          - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+        let hm = Math.floor((24 * z) / 709);
+        let hd = z - Math.floor((709 * hm) / 24);
+        let hy = 30 * n + j - 30;
+        const mName = HIJRI_MONTHS_ID[clamp(hm - 1, 0, 11)];
+        return `${hd} ${mName} ${hy} H`;
+      }
+
+      function formatHijri(date) {
+        for (const loc of ["id-ID-u-ca-islamic-umalqura", "id-ID-u-ca-islamic"]) {
+          try {
+            const parts = new Intl.DateTimeFormat(loc, { day: "numeric", month: "long", year: "numeric" }).formatToParts(date);
+            const d = parts.find((p) => p.type === "day")?.value;
+            const mo = parts.find((p) => p.type === "month")?.value;
+            const yr = parts.find((p) => p.type === "year")?.value;
+            if (d && mo && yr && !mo.includes("Desember") && !mo.includes("Januari")) {
+              return `${d} ${mo} ${yr} H`;
+            }
+          } catch (_) {}
+        }
+        return gregorianToHijriFallback(date);
+      }
+
+      function updateClocks() {
+        const now = new Date();
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+        let masehiStr;
+        try {
+          masehiStr = new Intl.DateTimeFormat("id-ID", {
+            weekday: "long", day: "numeric", month: "long", year: "numeric"
+          }).format(now);
+        } catch (_) {
+          masehiStr = now.toDateString();
+        }
+        const dayName = masehiStr.split(",")[0];
+        const hijriStr = `${dayName}, ${formatHijri(now)}`;
+
+        const map = [
+          ["splashClock", timeStr], ["splashMasehi", masehiStr], ["splashHijri", hijriStr],
+          ["saverClock", timeStr], ["saverMasehi", masehiStr], ["saverHijri", hijriStr]
+        ];
+        map.forEach(([id, txt]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        });
+      }
+      updateClocks();
+      setInterval(updateClocks, 1000);
+
+      /* ===========================================================
+         4. PROCEDURAL 3D EARTH ENGINE (REALISTIC CONTINENTS, CLOUDS, STARS)
+      =========================================================== */
+      // Simplified real-world continent outlines [lat, lon] in degrees
+      const CONTINENTS = [
+        // Eurasia (Europe + Asia)
+        [[36,-9],[43,-9],[48,-5],[51,2],[55,8],[60,5],[66,14],[71,26],[69,44],[73,72],[72,108],[68,142],[64,172],[54,160],[44,142],[35,130],[28,121],[21,110],[12,109],[2,103],[8,98],[16,96],[22,88],[9,77],[21,70],[25,62],[24,52],[13,44],[30,32],[36,28],[38,16],[43,4],[36,-5]],
+        // Africa
+        [[35,-6],[36,10],[32,20],[31,32],[21,37],[12,44],[11,51],[0,42],[-10,40],[-24,35],[-34,26],[-34,18],[-22,14],[-6,12],[5,1],[6,-10],[15,-17],[26,-14]],
+        // North America
+        [[70,-162],[70,-130],[68,-94],[60,-78],[52,-56],[44,-66],[36,-76],[25,-81],[28,-96],[20,-97],[10,-84],[16,-94],[22,-106],[32,-117],[46,-124],[58,-136],[64,-160]],
+        // Greenland
+        [[60,-44],[68,-24],[78,-18],[82,-36],[78,-58],[68,-54]],
+        // South America
+        [[11,-74],[10,-62],[3,-51],[-6,-35],[-16,-39],[-23,-43],[-34,-53],[-48,-66],[-54,-69],[-44,-74],[-20,-71],[-5,-81],[5,-77]],
+        // Australia
+        [[-12,130],[-14,142],[-22,150],[-34,151],[-38,144],[-33,134],[-34,116],[-22,114],[-14,124]],
+        // Indonesia: Sumatra, Java, Kalimantan, Sulawesi, Papua
+        [[5,95],[1,100],[-5,105],[-3,102]],
+        [[-6,105],[-6.3,111],[-8.2,114.5],[-8.5,112],[-7.4,106]],
+        [[4,114],[1,118],[-3,116],[-3,110],[1,109]],
+        [[1,120],[1,125],[-2,123],[-5,120],[-3,119]],
+        [[-1,131],[-2,141],[-7,147],[-8,140],[-4,134]],
+        // Japan & UK & Madagascar & NZ
+        [[31,130],[36,140],[43,145],[40,140],[34,133]],
+        [[50,-5],[58,-3],[57,1],[51,1]],
+        [[-13,49],[-24,47],[-24,44],[-15,46]],
+        [[-36,174],[-41,175],[-46,168],[-42,171]]
+      ];
+
+      const CITY_LIGHTS = [
+        [-6.2,106.8], [-7.2,112.7], [1.3,103.8], [3.1,101.7], [13.7,100.5],
+        [35.7,139.7], [31.2,121.5], [22.3,114.2], [28.6,77.2], [19.1,72.9],
+        [25.2,55.3], [21.4,39.8], [30.0,31.2], [48.8,2.3], [51.5,-0.1],
+        [40.7,-74.0], [34.0,-118.2], [-23.5,-46.6], [-33.9,151.2], [-6.9,107.6]
+      ];
+
+      const STARS = Array.from({ length: 190 }, () => ({
+        x: Math.random(), y: Math.random(),
+        r: Math.random() * 1.45 + 0.35,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.025
+      }));
+
+      function createEarthInstance(canvasId, opts = {}) {
+        const el = document.getElementById(canvasId);
+        const eCtx = el.getContext("2d");
+        let lonOffset = opts.startLon ?? -112; // Focus Indonesia right away!
+        let latTilt = opts.latTilt ?? 0.16;
+        let running = false;
+        let rafId = null;
+        let draggingG = false, lx = 0, ly = 0;
+
+        if (opts.interactive) {
+          el.addEventListener("pointerdown", (e) => {
+            draggingG = true; lx = e.clientX; ly = e.clientY;
+            el.setPointerCapture(e.pointerId);
+          });
+          el.addEventListener("pointermove", (e) => {
+            if (!draggingG) return;
+            const dx = e.clientX - lx, dy = e.clientY - ly;
+            lx = e.clientX; ly = e.clientY;
+            lonOffset += dx * 0.35;
+            latTilt = clamp(latTilt + dy * 0.005, -0.75, 0.75);
+          });
+          el.addEventListener("pointerup", () => { draggingG = false; });
+        }
+
+        function projSphere(latDeg, lonDeg, cx, cy, R, rotLon) {
+          const phi = (latDeg * Math.PI) / 180;
+          const lam = ((lonDeg + rotLon) * Math.PI) / 180;
+          let x = Math.cos(phi) * Math.sin(lam);
+          let y = Math.sin(phi);
+          let z = Math.cos(phi) * Math.cos(lam);
+          // Tilt around X
+          const ct = Math.cos(latTilt), st = Math.sin(latTilt);
+          const y2 = y * ct - z * st;
+          const z2 = y * st + z * ct;
+          return { x: cx + x * R, y: cy - y2 * R, z: z2 };
+        }
+
+        let cloudShift = 0;
+        let tick = 0;
+
+        function drawFrame() {
+          if (!running) return;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const rect = el.getBoundingClientRect();
+          if (rect.width < 10 || rect.height < 10) {
+            rafId = requestAnimationFrame(drawFrame);
+            return;
+          }
+          const W = rect.width, H = rect.height;
+          if (el.width !== Math.round(W * dpr) || el.height !== Math.round(H * dpr)) {
+            el.width = Math.round(W * dpr);
+            el.height = Math.round(H * dpr);
+          }
+          eCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          eCtx.clearRect(0, 0, W, H);
+
+          // Deep space backdrop + subtle nebula
+          const sp = eCtx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
+          sp.addColorStop(0, "#0e1e38");
+          sp.addColorStop(0.55, "#060d1c");
+          sp.addColorStop(1, "#02040a");
+          eCtx.fillStyle = sp;
+          eCtx.fillRect(0, 0, W, H);
+
+          // Twinkling stars
+          tick += 1;
+          STARS.forEach((s) => {
+            const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(tick * s.speed + s.phase));
+            eCtx.fillStyle = `rgba(226,238,255,${alpha.toFixed(2)})`;
+            eCtx.beginPath();
+            eCtx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+            eCtx.fill();
+          });
+
+          const cx = W / 2;
+          const cy = H * (opts.centerYRatio ?? 0.48);
+          const R = Math.min(W, H) * (opts.radiusRatio ?? 0.28);
+
+          // Atmosphere outer Fresnel glow
+          const atm = eCtx.createRadialGradient(cx, cy, R * 0.88, cx, cy, R * 1.24);
+          atm.addColorStop(0, "rgba(56,189,248,0.46)");
+          atm.addColorStop(0.45, "rgba(37,99,235,0.22)");
+          atm.addColorStop(1, "rgba(37,99,235,0)");
+          eCtx.fillStyle = atm;
+          eCtx.beginPath();
+          eCtx.arc(cx, cy, R * 1.24, 0, Math.PI * 2);
+          eCtx.fill();
+
+          // Clip to sphere disk
+          eCtx.save();
+          eCtx.beginPath();
+          eCtx.arc(cx, cy, R, 0, Math.PI * 2);
+          eCtx.clip();
+
+          // Ocean gradient (sun from upper-left)
+          const ocean = eCtx.createRadialGradient(cx - R * 0.38, cy - R * 0.32, R * 0.08, cx, cy, R * 1.15);
+          ocean.addColorStop(0, "#1d74c8");
+          ocean.addColorStop(0.45, "#0d4487");
+          ocean.addColorStop(0.85, "#07224a");
+          ocean.addColorStop(1, "#030d1f");
+          eCtx.fillStyle = ocean;
+          eCtx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+          // Faint graticule lines
+          eCtx.strokeStyle = "rgba(125,211,252,0.11)";
+          eCtx.lineWidth = 0.7;
+          for (let lat = -60; lat <= 60; lat += 30) {
+            eCtx.beginPath();
+            let pen = false;
+            for (let lon = -180; lon <= 180; lon += 6) {
+              const p = projSphere(lat, lon, cx, cy, R, lonOffset);
+              if (p.z > 0) {
+                if (!pen) { eCtx.moveTo(p.x, p.y); pen = true; } else eCtx.lineTo(p.x, p.y);
+              } else pen = false;
+            }
+            eCtx.stroke();
+          }
+
+          // Continents
+          CONTINENTS.forEach((poly, idx) => {
+            const isIndo = idx >= 6 && idx <= 10;
+            const pts = poly.map(([la, lo]) => projSphere(la, lo, cx, cy, R, lonOffset));
+            if (pts.every((p) => p.z <= -0.05)) return;
+            eCtx.beginPath();
+            let started = false;
+            pts.forEach((p) => {
+              if (!started) { eCtx.moveTo(p.x, p.y); started = true; }
+              else eCtx.lineTo(p.x, p.y);
+            });
+            eCtx.closePath();
+            eCtx.fillStyle = isIndo ? "rgba(52, 211, 153, 0.88)" : "rgba(42, 148, 102, 0.86)";
+            eCtx.fill();
+            eCtx.strokeStyle = isIndo ? "rgba(167, 243, 208, 0.65)" : "rgba(134, 239, 172, 0.35)";
+            eCtx.lineWidth = isIndo ? 1.1 : 0.7;
+            eCtx.stroke();
+          });
+
+          // Equatorial subtle highlight
+          eCtx.strokeStyle = "rgba(56,189,248,0.22)";
+          eCtx.lineWidth = 1;
+          eCtx.beginPath();
+          let eqPen = false;
+          for (let lon = -180; lon <= 180; lon += 4) {
+            const p = projSphere(0, lon, cx, cy, R, lonOffset);
+            if (p.z > 0) { if (!eqPen) { eCtx.moveTo(p.x, p.y); eqPen = true; } else eCtx.lineTo(p.x, p.y); }
+            else eqPen = false;
+          }
+          eCtx.stroke();
+
+          // Drifting cloud wisps
+          cloudShift += 0.04;
+          eCtx.strokeStyle = "rgba(255,255,255,0.22)";
+          eCtx.lineCap = "round";
+          for (let i = 0; i < 16; i++) {
+            const clat = -48 + (i * 19) % 96;
+            const clon = (i * 47 + cloudShift) % 360 - 180;
+            const p1 = projSphere(clat, clon, cx, cy, R, lonOffset);
+            const p2 = projSphere(clat + Math.sin(i) * 4, clon + 18, cx, cy, R, lonOffset);
+            if (p1.z > 0.12 && p2.z > 0.12) {
+              eCtx.lineWidth = 4 + (i % 3) * 3;
+              eCtx.beginPath();
+              eCtx.moveTo(p1.x, p1.y);
+              eCtx.lineTo(p2.x, p2.y);
+              eCtx.stroke();
+            }
+          }
+
+          // Day / Night terminator shadow (right/bottom edge)
+          const shadow = eCtx.createRadialGradient(cx - R * 0.42, cy - R * 0.35, R * 0.42, cx + R * 0.1, cy + R * 0.1, R * 1.12);
+          shadow.addColorStop(0, "rgba(255,255,255,0.06)");
+          shadow.addColorStop(0.58, "rgba(2,8,23,0.12)");
+          shadow.addColorStop(1, "rgba(1,4,14,0.82)");
+          eCtx.fillStyle = shadow;
+          eCtx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+          // Glowing city lights on shaded hemisphere
+          CITY_LIGHTS.forEach(([la, lo]) => {
+            const p = projSphere(la, lo, cx, cy, R, lonOffset);
+            if (p.z > 0.08) {
+              const distSun = Math.hypot((p.x - (cx - R * 0.42)) / R, (p.y - (cy - R * 0.35)) / R);
+              if (distSun > 0.65 || (la === -6.2 && lo === 106.8)) {
+                const isJkt = la === -6.2 && lo === 106.8;
+                eCtx.fillStyle = isJkt ? "#38bdf8" : "rgba(253,224,71,0.85)";
+                eCtx.beginPath();
+                eCtx.arc(p.x, p.y, isJkt ? 3.2 : 1.7, 0, Math.PI * 2);
+                eCtx.fill();
+              }
+            }
+          });
+
+          // Polar ice tint
+          const north = projSphere(88, 0, cx, cy, R, lonOffset);
+          if (north.z > -0.2) {
+            const ice = eCtx.createRadialGradient(north.x, north.y, 2, north.x, north.y, R * 0.38);
+            ice.addColorStop(0, "rgba(241,245,249,0.55)");
+            ice.addColorStop(1, "rgba(241,245,249,0)");
+            eCtx.fillStyle = ice;
+            eCtx.beginPath();
+            eCtx.arc(north.x, north.y, R * 0.38, 0, Math.PI * 2);
+            eCtx.fill();
+          }
+
+          eCtx.restore();
+
+          // Crisp rim highlight
+          eCtx.strokeStyle = "rgba(125,211,252,0.42)";
+          eCtx.lineWidth = 1.4;
+          eCtx.beginPath();
+          eCtx.arc(cx, cy, R, 0, Math.PI * 2);
+          eCtx.stroke();
+
+          if (!draggingG) lonOffset += opts.spinSpeed ?? 0.22;
+          rafId = requestAnimationFrame(drawFrame);
+        }
+
+        return {
+          start() {
+            if (running) return;
+            running = true;
+            rafId = requestAnimationFrame(drawFrame);
+          },
+          stop() {
+            running = false;
+            if (rafId) cancelAnimationFrame(rafId);
+          }
+        };
+      }
+
+      const splashEarth = createEarthInstance("earthSplashCanvas", { startLon: -112, radiusRatio: 0.24, centerYRatio: 0.45, spinSpeed: 0.28 });
+      const saverEarth = createEarthInstance("earthSaverCanvas", { startLon: -115, radiusRatio: 0.28, centerYRatio: 0.44, spinSpeed: 0.16, interactive: true });
+
+      /* ===========================================================
+         5. SPLASH LOADING SEQUENCE
+      =========================================================== */
+      let splashTimer = null;
+      function closeSplash() {
+        if (splashTimer) clearInterval(splashTimer);
+        const ov = document.getElementById("splashOverlay");
+        ov.classList.add("fade-out");
+        setTimeout(() => splashEarth.stop(), 600);
+      }
+
+      function runSplash() {
+        const ov = document.getElementById("splashOverlay");
+        ov.classList.remove("fade-out");
+        splashEarth.start();
+        let pct = 0;
+        const statusEl = document.getElementById("splashStatus");
+        const pctEl = document.getElementById("splashPct");
+        const barEl = document.getElementById("splashBar");
+        const msgs = [
+          [0, "Menyiapkan mesin grafis 3D Bumi & gedung..."],
+          [28, "Memuat standar SNI 2847:2019 & SNI 1727:2020..."],
+          [58, "Menghubungkan kalender Masehi & Hijriyah..."],
+          [82, "Menyiapkan Asisten AI & visualisasi momen..."],
+          [100, "Siap digunakan!"]
+        ];
+        if (splashTimer) clearInterval(splashTimer);
+        splashTimer = setInterval(() => {
+          pct = Math.min(100, pct + 4);
+          barEl.style.width = `${pct}%`;
+          pctEl.textContent = `${pct}%`;
+          for (let i = msgs.length - 1; i >= 0; i--) {
+            if (pct >= msgs[i][0]) { statusEl.textContent = msgs[i][1]; break; }
+          }
+          if (pct >= 100) {
+            clearInterval(splashTimer);
+            setTimeout(closeSplash, 380);
+          }
+        }, 105);
+      }
+
+      document.getElementById("splashSkipBtn").addEventListener("click", closeSplash);
+
+      /* ===========================================================
+         6. SCREENSAVER (BUMI 3D + KATA BIJAK + MOTIVASI + DOA)
+      =========================================================== */
+      const SAVER_QUOTES = [
+        {
+          type: "Doa Menuntut Ilmu",
+          arabic: "رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا",
+          latin: "Rabbi zidnī 'ilman warzuqnī fahmā.",
+          text: "Ya Tuhanku, tambahkanlah kepadaku ilmu pengetahuan dan berilah aku pemahaman yang baik.",
+          source: "QS. Thaha: 114"
+        },
+        {
+          type: "Doa Kemudahan Urusan",
+          arabic: "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي",
+          latin: "Rabbisyrah lī shadrī wa yassir lī amrī.",
+          text: "Ya Tuhanku, lapangkanlah dadaku dan mudahkanlah segala urusanku.",
+          source: "QS. Thaha: 25–26"
+        },
+        {
+          type: "Motivasi Teknik",
+          arabic: "",
+          latin: "",
+          text: "Bangunan yang kokoh tidak hanya berdiri karena beton dan baja, tetapi karena perhitungan yang jujur, ketelitian, dan niat memberikan keselamatan bagi sesama.",
+          source: "Filosofi Rekayasa Struktur"
+        },
+        {
+          type: "Doa Kebaikan Dunia & Akhirat",
+          arabic: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+          latin: "Rabbanā ātinā fid-dunyā ḥasanah wa fil-ākhirati ḥasanah wa qinā 'adzāban-nār.",
+          text: "Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, serta lindungilah kami dari siksa neraka.",
+          source: "QS. Al-Baqarah: 201"
+        },
+        {
+          type: "Kata Bijak",
+          arabic: "",
+          latin: "",
+          text: "Setiap tantangan besar dapat diselesaikan ketika kita memecahnya menjadi bentang-bentang kecil yang terukur, selangkah demi selangkah.",
+          source: "Inspirasi Harian"
+        },
+        {
+          type: "Doa Perlindungan & Keberkahan",
+          arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا",
+          latin: "Allāhumma innī as-aluka 'ilman nāfi'an wa rizqan ṭayyiban wa 'amalan mutaqabbalā.",
+          text: "Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang halal lagi baik, dan amal yang diterima.",
+          source: "HR. Ibnu Majah"
+        },
+        {
+          type: "Motivasi Karya",
+          arabic: "",
+          latin: "",
+          text: "Kualitas terbaik lahir saat tidak ada orang yang melihat. Periksa setiap angka, setiap sambungan, dan setiap keputusan dengan sepenuh hati.",
+          source: "Prinsip Profesional"
+        },
+        {
+          type: "Kata Bijak",
+          arabic: "",
+          latin: "",
+          text: "Jangan pernah lelah belajar; bumi ini terus berputar, ilmu terus berkembang, dan karya yang tulus akan selalu memberi manfaat.",
+          source: "Renungan"
+        }
+      ];
+
+      let saverIdx = 0;
+      let saverRotTimer = null;
+      let saverOpen = false;
+
+      function renderSaverQuote(idx) {
+        const q = SAVER_QUOTES[(idx + SAVER_QUOTES.length) % SAVER_QUOTES.length];
+        saverIdx = (idx + SAVER_QUOTES.length) % SAVER_QUOTES.length;
+        const wrap = document.getElementById("saverQuoteWrap");
+        wrap.classList.add("swapping");
+        setTimeout(() => {
+          document.getElementById("saverBadge").textContent = q.type;
+          const arEl = document.getElementById("saverArabic");
+          const latEl = document.getElementById("saverLatin");
+          arEl.textContent = q.arabic;
+          arEl.classList.toggle("hidden", !q.arabic);
+          latEl.textContent = q.latin;
+          latEl.classList.toggle("hidden", !q.latin);
+          document.getElementById("saverText").textContent = q.text;
+          document.getElementById("saverSource").textContent = `— ${q.source}`;
+          wrap.classList.remove("swapping");
+        }, 200);
+      }
+
+      function openScreensaver() {
+        saverOpen = true;
+        renderSaverQuote(saverIdx);
+        document.getElementById("screensaverOverlay").classList.remove("fade-out");
+        saverEarth.start();
+        if (saverRotTimer) clearInterval(saverRotTimer);
+        saverRotTimer = setInterval(() => renderSaverQuote(saverIdx + 1), 8500);
+      }
+
+      function closeScreensaver() {
+        saverOpen = false;
+        document.getElementById("screensaverOverlay").classList.add("fade-out");
+        if (saverRotTimer) clearInterval(saverRotTimer);
+        setTimeout(() => { if (!saverOpen) saverEarth.stop(); }, 550);
+      }
+
+      document.getElementById("fabScreensaver").addEventListener("click", openScreensaver);
+      document.getElementById("saverCloseBtn").addEventListener("click", closeScreensaver);
+      document.getElementById("saverPrev").addEventListener("click", () => renderSaverQuote(saverIdx - 1));
+      document.getElementById("saverNext").addEventListener("click", () => renderSaverQuote(saverIdx + 1));
+
+      /* ===========================================================
+         7. SMART CHATBOT PINTAR (SVG VISUALS + WIKIPEDIA/GOOGLE/AI LINKS)
+      =========================================================== */
+      const chatPanel = document.getElementById("chatbotPanel");
+      const chatMessages = document.getElementById("chatMessages");
+
+      function makeSourceLinks(query) {
+        const qEnc = encodeURIComponent(query);
+        return [
+          { name: "Wikipedia", url: `https://id.wikipedia.org/w/index.php?search=${qEnc}`, color: "var(--foreground)" },
+          { name: "Google", url: `https://www.google.com/search?q=${qEnc}`, color: "var(--primary)" },
+          { name: "Perplexity", url: `https://www.perplexity.ai/search?q=${qEnc}`, color: "var(--chart-2)" },
+          { name: "ChatGPT", url: `https://chatgpt.com/?q=${qEnc}`, color: "var(--chart-3)" },
+          { name: "Gemini", url: `https://gemini.google.com/app`, color: "var(--chart-4)" }
+        ];
+      }
+
+      function svgConcreteCurve() {
+        return `<svg viewBox="0 0 260 110" class="w-full max-w-[260px] h-auto">
+          <line x1="28" y1="88" x2="245" y2="88" stroke="var(--muted-foreground)" stroke-width="1.2"/>
+          <line x1="28" y1="88" x2="28" y2="12" stroke="var(--muted-foreground)" stroke-width="1.2"/>
+          <path d="M 28 88 Q 78 14, 130 22 L 222 30" fill="none" stroke="var(--primary)" stroke-width="2.4"/>
+          <circle cx="130" cy="22" r="3.5" fill="var(--warning)"/>
+          <line x1="130" y1="22" x2="130" y2="88" stroke="var(--warning)" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="132" y="18" font-size="10" fill="var(--warning)" font-family="monospace">f'c = ${state.fc} MPa</text>
+          <text x="130" y="102" text-anchor="middle" font-size="10" fill="var(--muted-foreground)" font-family="monospace">εc ≈ 0.002 → εcu = 0.003</text>
+          <text x="20" y="20" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="monospace">σ</text>
+        </svg>`;
+      }
+
+      function buildBotReply(rawQuery) {
+        const q = rawQuery.toLowerCase();
+        const r = calcResult;
+
+        if (q.includes("aman") || q.includes("status") || q.includes("cek keamanan") || q.includes("dcr")) {
+          return {
+            title: `Evaluasi Keamanan Gedung (${state.nFloors} Lantai)`,
+            body: `Status keseluruhan model saat ini: <strong>${r.globalStatus.label}</strong> dengan rasio kapasitas maksimum <strong>DCR = ${r.maxDcr.toFixed(2)}</strong>.<br>• Balok Induk: DCR ${r.beam.dcr.toFixed(2)} (${r.beam.status.label})<br>• Kolom Utama: DCR ${r.col.dcrAxial.toFixed(2)} (${r.col.status.label})<br>• Pelat Lantai: DCR ${r.slab.dcr.toFixed(2)} (${r.slab.status.label})<br>• Footplat: DCR ${r.foot.dcr.toFixed(2)} (${r.foot.status.label})<br><br><em>Tips:</em> Klik tombol <strong>Run Analisis</strong> (tombol putar biru) untuk melihat peta momen 3D langsung pada rangka!`,
+            visual: renderBmdSfdSvg(r.beam),
+            searchQuery: "Analisis struktur gedung beton bertulang SNI 2847 2019"
+          };
+        }
+        if (q.includes("balok") || q.includes("momen") || q.includes("bmd") || q.includes("geser") || q.includes("sfd") || q.includes("sengkang")) {
+          return {
+            title: `Analisis Balok Induk (${r.beam.b}×${r.beam.h} mm)`,
+            body: `Pada bentang kritis <strong>${r.beam.L.toFixed(1)} m (${r.beam.dirLabel})</strong> dengan beban terfaktor <strong>qu = ${fmt(r.beam.qu, 1)} kN/m</strong>:<br>• Momen negatif tumpuan: <strong>Mu⁻ = ${fmt(r.beam.Mu_neg, 1)} kNm</strong> (tulangan atas <strong>${r.beam.neg.n} D${r.beam.neg.dia}</strong>)<br>• Momen positif lapangan: <strong>Mu⁺ = ${fmt(r.beam.Mu_pos, 1)} kNm</strong> (tulangan bawah <strong>${r.beam.pos.n} D${r.beam.pos.dia}</strong>)<br>• Gaya geser maks: <strong>Vu = ${fmt(r.beam.Vu, 1)} kN</strong> vs φVc = ${fmt(r.beam.phiVc, 1)} kN → sengkang <strong>${r.beam.stirrup}</strong>.`,
+            visual: svgBeamSection(r.beam),
+            searchQuery: "Desain balok beton bertulang momen geser SNI 2847"
+          };
+        }
+        if (q.includes("kolom") || q.includes("aksial") || q.includes("tiang") || q.includes("daktilitas")) {
+          return {
+            title: `Desain Kolom Kritis (As ${r.col.gridLabel} · ${r.col.b}×${r.col.h} mm)`,
+            body: `Kolom memikul beban vertikal kumulatif dari <strong>${state.nFloors} lantai</strong>:<br>• Beban aksial ultimit: <strong>Pu = ${fmt(r.col.Pu, 0)} kN</strong><br>• Kapasitas tekan rencana: <strong>φPn,max = ${fmt(r.col.phiPn, 0)} kN</strong> (DCR = ${r.col.dcrAxial.toFixed(2)})<br>• Rasio aksial seismik: <strong>Pu/(f'c·Ag) = ${r.col.seismicAxialRatio.toFixed(2)}</strong> (target daktail ≤ 0.35)<br>• Rekomendasi: <strong>${r.col.n} D${r.col.dia}</strong> dengan sengkang pengekang <strong>${r.col.tie}</strong>.`,
+            visual: svgColSection(r.col),
+            searchQuery: "Kolom beton bertulang SRPMK SNI 2847"
+          };
+        }
+        if (q.includes("gempa") || q.includes("seism") || q.includes("1726") || q.includes("srpmk") || q.includes("base shear") || q.includes("lateral")) {
+          return {
+            title: `Gaya Gempa Ekivalen SNI 1726:2019`,
+            body: `Parameter seismik saat ini: <strong>SDS = ${state.SDS.toFixed(2)}g</strong>, <strong>SD1 = ${state.SD1.toFixed(2)}g</strong>, <strong>R = ${state.R}</strong>, <strong>Ie = ${state.Ie}</strong>:<br>• Periode alami: <strong>Ta = ${r.seismic.Ta.toFixed(2)} detik</strong><br>• Koefisien seismik: <strong>Cs = ${r.seismic.Cs.toFixed(3)}</strong><br>• Gaya geser dasar: <strong>V = ${fmt(r.seismic.Vbase, 0)} kN</strong><br>• Momen guling dasar: <strong>Mot = ${fmt(r.seismic.overturningMoment, 0)} kNm</strong>.`,
+            visual: renderSeismicChartSvg(r.seismic),
+            searchQuery: "SNI 1726 2019 gaya lateral ekivalen gempa gedung"
+          };
+        }
+        if (q.includes("pelat") || q.includes("slab") || q.includes("lantai") || q.includes("dua arah") || q.includes("satu arah")) {
+          return {
+            title: `Pelat Lantai — Sistem ${r.slab.type}`,
+            body: `Dengan panel <strong>${state.Lx.toFixed(1)} × ${state.Ly.toFixed(1)} m</strong> (rasio β = Ly/Lx = <strong>${r.slab.betaSpan.toFixed(2)}</strong>), pelat bekerja sebagai pelat <strong>${r.slab.type}</strong>.<br>• Tebal terpasang: <strong>${r.slab.tSlab} mm</strong> (minimum SNI ≈ ${Math.ceil(r.slab.tSlabMin)} mm)<br>• Beban ultimit: <strong>qu = ${fmt(r.slab.qu, 2)} kN/m²</strong><br>• Tulangan: <strong>D${r.slab.dia}-${r.slab.spacing}</strong> (DCR = ${r.slab.dcr.toFixed(2)}).`,
+            visual: svgSlabSection(r.slab),
+            searchQuery: "Pelat lantai beton bertulang dua arah satu arah SNI"
+          };
+        }
+        if (q.includes("fondasi") || q.includes("pondasi") || q.includes("footplat") || q.includes("pons") || q.includes("tanah")) {
+          return {
+            title: `Fondasi Footplat (${r.foot.B}×${r.foot.L}×${r.foot.t} mm)`,
+            body: `Beban servis total kolom + overburden: <strong>${fmt(r.foot.Ps_foot, 0)} kN</strong>.<br>• Tegangan tanah aktual: <strong>σ = ${fmt(r.foot.qActual, 1)} kPa</strong> vs ijin <strong>q_all = ${fmt(r.foot.qAllow, 0)} kPa</strong><br>• Geser pons: <strong>Vu = ${fmt(r.foot.Vu_punch, 0)} kN</strong> vs <strong>φVc = ${fmt(r.foot.phiVc_punch, 0)} kN</strong><br>• Tulangan telapak: <strong>D${r.foot.dia}-${r.foot.spacing}</strong>. ${r.foot.B >= 3000 ? "<em>Catatan: lebar ≥ 3 m, pertimbangkan bore pile / tiang pancang!</em>" : ""}`,
+            visual: svgFootSection(r.foot, r.col),
+            searchQuery: "Desain fondasi footplat geser pons beton bertulang"
+          };
+        }
+        if (q.includes("rab") || q.includes("biaya") || q.includes("volume") || q.includes("beton") || q.includes("besi") || q.includes("harga")) {
+          return {
+            title: `Estimasi Volume & RAB Struktur Kasar`,
+            body: `Total estimasi material gedung <strong>${state.nFloors} lantai (${fmt(r.geom.totalArea, 0)} m²)</strong>:<br>• Beton total: <strong>${fmt(r.boq.volTotal, 1)} m³</strong><br>• Baja tulangan: <strong>${fmt(r.boq.steelTotal, 0)} kg</strong> (${fmt(r.boq.steelTotal / r.boq.volTotal, 0)} kg/m³)<br>• Bekisting: <strong>${fmt(r.boq.formTotal, 1)} m²</strong><br>• Total biaya kasar: <strong>${fmtRp(r.boq.totalCost)}</strong> (${fmtRp(r.boq.costPerM2)}/m²).`,
+            visual: renderVolumeBarSvg(r.boq),
+            searchQuery: "RAB volume beton besi bekisting struktur gedung"
+          };
+        }
+        if (q.includes("mutu") || q.includes("fc") || q.includes("fy") || q.includes("modulus") || q.includes("2847")) {
+          return {
+            title: `Karakteristik Material Beton (f'c ${state.fc} MPa)`,
+            body: `Berdasarkan <strong>SNI 2847:2019</strong>:<br>• Mutu beton: <strong>f'c = ${state.fc} MPa</strong> → Modulus elastisitas <strong>Ec = 4700√f'c = ${fmt(r.mat.Ec, 0)} MPa</strong><br>• Faktor blok tegangan: <strong>β₁ = ${r.mat.beta1.toFixed(3)}</strong><br>• Mutu baja tulangan: <strong>fy = ${state.fy} MPa</strong>.<br>Beton kuat menahan tekan tetapi lemah terhadap tarik, sehingga tulangan baja dipasang di zona tarik.`,
+            visual: svgConcreteCurve(),
+            searchQuery: "SNI 2847 2019 beton bertulang modulus elastisitas"
+          };
+        }
+
+        return {
+          title: `Ringkasan Cepat untuk "${rawQuery.slice(0, 40)}"`,
+          body: `Saya dapat menjelaskan detail teknis disertai diagram visual untuk:<br>• <strong>Balok & Momen</strong> (BMD/SFD, lentur, geser)<br>• <strong>Kolom Utama</strong> (aksial, daktilitas, sengkang)<br>• <strong>Gempa SNI 1726</strong> (Ta, Cs, base shear V)<br>• <strong>Pelat Lantai</strong> & <strong>Fondasi Footplat</strong><br>• <strong>Volume & RAB</strong> struktur gedung ini.<br><br>Anda juga bisa menelusuri topik tersebut langsung lewat tautan <strong>Wikipedia, Google, Perplexity, ChatGPT, atau Gemini</strong> di bawah ini:`,
+          visual: svgConcreteCurve(),
+          searchQuery: rawQuery
+        };
+      }
+
+      function appendUserMsg(text) {
+        const div = document.createElement("div");
+        div.className = "flex justify-end anim-fade-up";
+        div.innerHTML = `<div class="max-w-[85%] rounded-2xl rounded-br-sm px-3 py-2 text-xs bg-[var(--primary)] text-[var(--primary-foreground)] leading-relaxed">${text.replace(/</g, "&lt;")}</div>`;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function appendBotMsg(reply) {
+        const links = makeSourceLinks(reply.searchQuery);
+        const div = document.createElement("div");
+        div.className = "flex justify-start anim-fade-up";
+        div.innerHTML = `
+          <div class="w-full max-w-[96%] rounded-2xl rounded-bl-sm p-3 bg-[var(--card)] border border-[var(--border)] text-xs space-y-2.5 shadow-sm">
+            <div class="font-semibold text-[var(--foreground)]">${reply.title}</div>
+            <div class="text-[var(--foreground)]/90 leading-relaxed">${reply.body}</div>
+            ${reply.visual ? `<div class="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] flex justify-center overflow-x-auto">${reply.visual}</div>` : ""}
+            <div class="pt-1.5 border-t border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)] mb-1.5">Sumber & referensi lanjutan:</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${links.map((lk) => `
+                  <a href="${lk.url}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition font-medium" style="color:${lk.color}">
+                    ${lk.name} ↗
+                  </a>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function initChatWelcome() {
+        chatMessages.innerHTML = "";
+        appendBotMsg({
+          title: "Halo! Saya Asisten Struktur StruktuRA AI",
+          body: "Tanyakan apa saja mengenai struktur gedung yang sedang Anda modelkan — saya akan menjawab dengan <strong>angka real-time proyek Anda</strong>, <strong>gambar visual SVG</strong>, serta tautan ke <strong>Wikipedia, Google, Perplexity, ChatGPT & Gemini</strong>.",
+          visual: "",
+          searchQuery: "Struktur gedung beton bertulang SNI"
+        });
+      }
+
+      function handleChatQuery(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        appendUserMsg(clean);
+        setTimeout(() => appendBotMsg(buildBotReply(clean)), 240);
+      }
+
+      function toggleChatbot(forceState) {
+        const willOpen = typeof forceState === "boolean" ? forceState : chatPanel.classList.contains("hidden");
+        chatPanel.classList.toggle("hidden", !willOpen);
+        if (willOpen && chatMessages.children.length === 0) initChatWelcome();
+        if (willOpen) document.getElementById("chatInput").focus();
+      }
+
+      document.getElementById("fabChatbot").addEventListener("click", () => toggleChatbot());
+      document.getElementById("chatClose").addEventListener("click", () => toggleChatbot(false));
+      document.getElementById("chatClear").addEventListener("click", initChatWelcome);
+      document.getElementById("chatForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("chatInput");
+        handleChatQuery(inp.value);
+        inp.value = "";
+      });
+      document.querySelectorAll(".chat-chip").forEach((ch) => {
+        ch.addEventListener("click", () => handleChatQuery(ch.dataset.ask));
+      });
+
+      /* ===========================================================
+         8. PROGRAMMER MODAL & DIAGNOSTICS
+      =========================================================== */
+      function openProgrammerModal() {
+        const r = calcResult;
+        const diag = [
+          ["Jumlah Lantai", `${state.nFloors} lantai (${r.geom.totalH.toFixed(1)} m)`],
+          ["Elemen Kolom", `${r.geom.colsPerFloor * state.nFloors} segmen`],
+          ["Elemen Balok", `${(r.geom.beamXCountPerFloor + r.geom.beamYCountPerFloor) * state.nFloors} batang`],
+          ["Tema Aktif", currentTheme.toUpperCase()],
+          ["Mode Viewport", state.viewMode.toUpperCase()],
+          ["DCR Maksimum", r.maxDcr.toFixed(2)]
+        ];
+        document.getElementById("progDiagnostics").innerHTML = diag
+          .map(([k, v]) => `<div>${k}: <span class="text-[var(--foreground)] font-medium">${v}</span></div>`)
+          .join("");
+        document.getElementById("programmerModal").classList.remove("hidden");
+      }
+      function closeProgrammerModal() {
+        document.getElementById("programmerModal").classList.add("hidden");
+      }
+      document.getElementById("btnProgrammer").addEventListener("click", openProgrammerModal);
+      document.getElementById("progClose").addEventListener("click", closeProgrammerModal);
+      document.getElementById("programmerModal").addEventListener("click", (e) => {
+        if (e.target.id === "programmerModal") closeProgrammerModal();
+      });
+      document.getElementById("progReplaySplash").addEventListener("click", () => {
+        closeProgrammerModal();
+        runSplash();
+      });
+      document.getElementById("progOpenScreen").addEventListener("click", () => {
+        closeProgrammerModal();
+        openScreensaver();
+      });
+
+      /* ===========================================================
+         9. RUN ANALISIS (SOLVER ANIMATION + 3D MOMENT VISUALIZATION)
+      =========================================================== */
+      let analysisTimer = null;
+      function runStructuralAnalysis() {
+        const modal = document.getElementById("analysisModal");
+        const bar = document.getElementById("analysisBar");
+        const pctEl = document.getElementById("analysisPct");
+        const stageEl = document.getElementById("analysisStageText");
+        const listEl = document.getElementById("analysisStepsList");
+        const resBox = document.getElementById("analysisResultBox");
+        const spin = document.getElementById("analysisSpinner");
+        const title = document.getElementById("analysisTitle");
+
+        modal.classList.remove("hidden");
+        resBox.classList.add("hidden");
+        spin.className = "inline-block w-2.5 h-2.5 rounded-full bg-[var(--warning)] animate-pulse";
+        title.textContent = "Menjalankan Analisis Struktur 3D...";
+        bar.style.width = "0%";
+        pctEl.textContent = "0%";
+
+        const steps = [
+          "Inisialisasi mesh 3D & tumpuan jepit lantai dasar",
+          "Perakitan kombinasi beban (1.4D & 1.2D + 1.6L)",
+          "Analisis gaya lateral gempa ekivalen SNI 1726:2019",
+          "Perhitungan momen lentur (M), geser (V), aksial (P)",
+          "Verifikasi DCR & proyeksi Diagram Momen 3D"
+        ];
+        listEl.innerHTML = steps.map((s, i) => `<div id="astep-${i}" class="flex items-center gap-2"><span class="font-mono">○</span><span>${s}</span></div>`).join("");
+
+        let stepIdx = 0;
+        let pct = 0;
+        if (analysisTimer) clearInterval(analysisTimer);
+        analysisTimer = setInterval(() => {
+          pct = Math.min(100, pct + 5);
+          bar.style.width = `${pct}%`;
+          pctEl.textContent = `${pct}%`;
+
+          const cur = Math.min(steps.length - 1, Math.floor((pct / 100) * steps.length));
+          while (stepIdx < cur) {
+            const el = document.getElementById(`astep-${stepIdx}`);
+            if (el) { el.classList.add("text-[var(--success)]"); el.firstChild.textContent = "✓"; }
+            stepIdx++;
+          }
+          stageEl.textContent = steps[cur];
+
+          if (pct >= 100) {
+            clearInterval(analysisTimer);
+            const last = document.getElementById(`astep-${steps.length - 1}`);
+            if (last) { last.classList.add("text-[var(--success)]"); last.firstChild.textContent = "✓"; }
+
+            // Recompute & activate 3D Moment overlay
+            updateAll();
+            state.layers.moment3d = true;
+            const mBtn = document.querySelector('.layer-btn[data-layer="moment3d"]');
+            if (mBtn) mBtn.classList.add("active");
+            if (!state.quakeActive) toggleQuakeAnim();
+            render3D();
+
+            const r = calcResult;
+            // Approximate elastic roof drift ratio for reporting
+            const estDriftMm = clamp((r.seismic.Vbase / Math.max(1, r.mat.Ec * (state.bCol / 1000) * state.nFloors * 0.65)) * 18, 4, 85);
+            const driftRatio = estDriftMm / (r.geom.totalH * 1000);
+            const driftLimitOk = driftRatio <= 0.02;
+
+            spin.className = `inline-block w-2.5 h-2.5 rounded-full ${r.globalStatus.key === "ok" ? "bg-[var(--success)]" : (r.globalStatus.key === "warn" ? "bg-[var(--warning)]" : "bg-[var(--error)]")}`;
+            title.textContent = "Analisis Struktur Selesai";
+            stageEl.textContent = "Visualisasi Momen 3D aktif di viewport!";
+
+            const pill = document.getElementById("analysisStatusPill");
+            pill.className = `px-3 py-1.5 rounded-lg text-center font-semibold ${r.globalStatus.cls}`;
+            pill.textContent = `HASIL ANALISIS: ${r.globalStatus.label} (DCR MAKS ${r.maxDcr.toFixed(2)})`;
+
+            document.getElementById("analysisMetricsGrid").innerHTML = [
+              ["Momen Tumpuan Mu⁻", `${fmt(r.beam.Mu_neg, 1)} kNm`],
+              ["Momen Lapangan Mu⁺", `${fmt(r.beam.Mu_pos, 1)} kNm`],
+              ["Geser Balok Vu", `${fmt(r.beam.Vu, 1)} kN`],
+              ["Aksial Kolom Pu", `${fmt(r.col.Pu, 0)} kN`],
+              ["Geser Dasar V", `${fmt(r.seismic.Vbase, 0)} kN`],
+              ["Est. Simpangan Puncak", `${estDriftMm.toFixed(1)} mm (${driftLimitOk ? "OK" : "Cek"})`]
+            ].map(([k, v]) => `
+              <div class="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                <div class="text-[var(--muted-foreground)]">${k}</div>
+                <div class="font-mono font-semibold text-[var(--foreground)] mt-0.5">${v}</div>
+              </div>
+            `).join("");
+
+            resBox.classList.remove("hidden");
+          }
+        }, 90);
+      }
+
+      function closeAnalysisModal() {
+        if (analysisTimer) clearInterval(analysisTimer);
+        document.getElementById("analysisModal").classList.add("hidden");
+      }
+      document.getElementById("fabRunAnalysis").addEventListener("click", runStructuralAnalysis);
+      document.getElementById("analysisClose").addEventListener("click", closeAnalysisModal);
+      document.getElementById("analysisOk").addEventListener("click", closeAnalysisModal);
+      document.getElementById("analysisModal").addEventListener("click", (e) => {
+        if (e.target.id === "analysisModal") closeAnalysisModal();
+      });
+      document.getElementById("analysisGoDiagram").addEventListener("click", () => {
+        closeAnalysisModal();
+        const btn = document.querySelector('.mtab-btn[data-mtab="diagrams"]');
+        if (btn) {
+          btn.click();
+          btn.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+
+      /* ===========================================================
+         10. KEYBOARD SHORTCUTS
+      =========================================================== */
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) || "";
+        const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+        if (e.key === "Escape") {
+          closeScreensaver();
+          closeProgrammerModal();
+          closeAnalysisModal();
+          toggleChatbot(false);
+          closeSplash();
+          return;
+        }
+        if (typing) return;
+        const k = e.key.toLowerCase();
+        if (k === "t") document.getElementById("btnThemeToggle").click();
+        if (k === "f") toggleFullscreen();
+        if (k === "s") openScreensaver();
+        if (k === "c") toggleChatbot();
+        if (k === "r") runStructuralAnalysis();
+      });
+
+      // Initial render + Earth Splash
       syncInputsFromState();
       updateAll();
+      runSplash();
     })();
   </script>
 </body>
