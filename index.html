@@ -630,6 +630,113 @@
     .btn-word-pro:hover { filter: brightness(1.1); transform: translateY(-1px); }
     .btn-word-pro:active { transform: scale(0.98); }
 
+    /* ---------- CYBER GUARD HUD (ported from Bendungan Pro) ---------- */
+    #guardOv {
+      position: fixed; inset: 0; z-index: 1400; display: none; overflow: auto;
+      background: radial-gradient(1000px 600px at 50% 45%, #1a0508, #020617 72%);
+      user-select: none; -webkit-user-select: none;
+    }
+    #guardOv.on { display: flex; align-items: center; justify-content: center; padding: 18px; animation: gFade 0.25s ease; }
+    @keyframes gFade { from { opacity: 0; } to { opacity: 1; } }
+    .gGrid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(239, 68, 68, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(239, 68, 68, 0.09) 1px, transparent 1px);
+      background-size: 42px 42px;
+      animation: gDrift 6s linear infinite;
+    }
+    @keyframes gDrift { to { background-position: 42px 42px; } }
+    .gScan {
+      position: absolute; left: 0; right: 0; height: 150px; pointer-events: none;
+      background: linear-gradient(180deg, transparent, rgba(239, 68, 68, 0.16), rgba(252, 211, 77, 0.2), transparent);
+      animation: gScan 3.2s linear infinite;
+    }
+    @keyframes gScan { 0% { top: -150px; } 100% { top: 100%; } }
+    .gCard {
+      position: relative; z-index: 2; width: min(560px, 94vw);
+      background: rgba(10, 4, 8, 0.9);
+      border: 1.4px solid rgba(239, 68, 68, 0.45);
+      border-radius: 18px; padding: 20px; text-align: center;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 60px rgba(239, 68, 68, 0.25), 0 30px 80px rgba(0, 0, 0, 0.7);
+    }
+    .gShieldWrap {
+      position: relative; width: 92px; height: 92px; margin: 0 auto 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .gRing {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      animation: gRing 2.4s ease-out infinite;
+    }
+    .gRing.r2 { animation-delay: 0.8s; }
+    .gRing.r3 { animation-delay: 1.6s; }
+    @keyframes gRing { 0% { transform: scale(0.62); opacity: 0.9; } 100% { transform: scale(1.28); opacity: 0; } }
+    .gShield {
+      width: 62px; height: 62px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle, #7f1d1d, #450a0a);
+      border: 1.4px solid rgba(252, 211, 77, 0.5);
+      color: #fca5a5; font-size: 26px;
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.45);
+    }
+    .gTitle {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(17px, 3.4vw, 25px); font-weight: 900;
+      letter-spacing: 0.1em; color: #fecaca;
+      text-shadow: 0 0 18px rgba(239, 68, 68, 0.7);
+      animation: gGlitch 2.6s steps(2, end) infinite;
+    }
+    @keyframes gGlitch {
+      0%, 92%, 100% { transform: none; filter: none; }
+      94% { transform: translateX(-2px); filter: hue-rotate(-20deg); }
+      96% { transform: translateX(2px); }
+      98% { transform: translateX(-1px); }
+    }
+    .gReason { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #fca5a5; margin-top: 6px; line-height: 1.6; }
+    .gMeta { display: flex; justify-content: center; gap: 14px; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #94a3b8; }
+    .gMeta #gHit { color: #fcd34d; }
+    .gLog {
+      margin: 10px 0 0; text-align: left; max-height: 106px; overflow: auto;
+      border: 1px solid rgba(51, 65, 85, 0.8); border-radius: 8px;
+      background: rgba(2, 6, 23, 0.7); padding: 6px 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: #94a3b8;
+    }
+    .gLog .row { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px dashed rgba(51, 65, 85, 0.4); }
+    .gLog .row:last-child { border-bottom: 0; }
+    .gLog .row time { color: #64748b; flex: 0 0 auto; }
+    .gLog .row span { color: #fca5a5; min-width: 0; word-break: break-word; }
+    .gProts { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 10px; }
+    .gProts span {
+      font-family: 'JetBrains Mono', monospace; font-size: 8px; color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 99px;
+      padding: 2px 8px; background: rgba(6, 78, 59, 0.3);
+    }
+    .gBtns { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+    .gBtn {
+      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 800;
+      padding: 7px 14px; border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.85); color: #e2e8f0; cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .gBtn:hover { border-color: rgba(148, 163, 184, 0.75); transform: translateY(-1px); }
+    .gBtnT { background: linear-gradient(135deg, #7f1d1d, #b45309); border-color: rgba(252, 211, 77, 0.5); color: #fef3c7; }
+    .gNote { font-family: 'JetBrains Mono', monospace; font-size: 8px; color: #64748b; margin-top: 10px; }
+    .guard-badge-count {
+      position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px;
+      padding: 0 4px; border-radius: 999px; font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; font-weight: 800; line-height: 18px; text-align: center;
+      background: #dc2626; color: #fef2f2; border: 1.5px solid var(--card);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+    }
+    @media (max-width: 620px) {
+      .gCard { padding: 16px; }
+      .gShieldWrap { width: 76px; height: 76px; }
+      .gLog { max-height: 82px; }
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
@@ -708,6 +815,7 @@
           <button id="btnHeaderFs" type="button" title="Layar Penuh" class="px-2 py-1 text-[11px] rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-cyan-400 text-[var(--foreground)]"><i class="fa-solid fa-expand"></i></button>
           <button id="btnHeaderSs" type="button" title="Screensaver Bumi 3D Nyata" class="px-2 py-1 text-[11px] rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-emerald-400 text-emerald-400 flex items-center gap-1"><i class="fa-solid fa-earth-asia"></i><span class="hidden sm:inline">Bumi 3D</span></button>
           <button id="btnHeaderApps" type="button" title="Direktori 97 Aplikasi" class="px-2 py-1 text-[11px] rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-sky-400 text-sky-400 flex items-center gap-1"><i class="fa-solid fa-cubes-stacked"></i><span class="hidden sm:inline">My Aplikasi</span></button>
+          <button id="btnHeaderGuard" type="button" title="Cyber Guard HUD (Proteksi Anti-Hacker · G)" class="px-2 py-1 text-[11px] rounded-md border border-rose-500/45 bg-rose-500/10 hover:border-rose-400 hover:bg-rose-500/20 text-rose-400 flex items-center gap-1 whitespace-nowrap font-medium"><i class="fa-solid fa-shield-halved"></i><span class="hidden sm:inline">Guard</span></button>
           <button id="btnProgrammer" title="Info Programmer & Aplikasi" class="px-2 py-1 text-[11px] rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-cyan-400 text-[var(--foreground)] flex items-center gap-1 whitespace-nowrap font-medium">
             <i class="fa-solid fa-id-badge text-[var(--primary)]"></i>
             <span class="hidden sm:inline">Programmer</span>
@@ -1431,6 +1539,13 @@
        FLOATING ACTION BUTTON STACK (RUN, CHATBOT, SCREENSAVER, FULLSCREEN)
   ========================================================== -->
   <div id="fabStack" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-2.5 no-print">
+    <!-- Cyber Guard HUD -->
+    <button id="fabGuard" type="button" class="fab-btn w-10 h-10 sm:w-11 sm:h-11 bg-[var(--card)] border border-rose-500/60 text-rose-400 hover:border-rose-400 hover:bg-rose-500/15" aria-label="Cyber Guard HUD" title="Cyber Guard HUD (Anti-Hacker)">
+      <span class="fab-tooltip px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] border border-rose-500/40 text-rose-300 shadow-md">Cyber Guard (G)</span>
+      <i class="fa-solid fa-shield-halved text-sm sm:text-base"></i>
+      <span id="fabGuardBadge" class="guard-badge-count hidden">0</span>
+    </button>
+
     <!-- Fullscreen -->
     <button id="fabFullscreen" class="fab-btn w-10 h-10 sm:w-11 sm:h-11 bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" aria-label="Layar Penuh">
       <span class="fab-tooltip px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] shadow-md">Layar Penuh</span>
@@ -1581,6 +1696,7 @@
             <div><kbd class="px-1.5 py-0.5 rounded border border-slate-600 font-mono">F</kbd> Layar Penuh</div>
             <div><kbd class="px-1.5 py-0.5 rounded border border-slate-600 font-mono">S</kbd> Screensaver 3D</div>
             <div><kbd class="px-1.5 py-0.5 rounded border border-slate-600 font-mono">C</kbd> Chatbot AI</div>
+            <div><kbd class="px-1.5 py-0.5 rounded border border-rose-500/70 text-rose-300 font-mono">G</kbd> Cyber Guard</div>
             <div><kbd class="px-1.5 py-0.5 rounded border border-slate-600 font-mono">Esc</kbd> Tutup Modal</div>
           </div>
         </div>
@@ -1621,6 +1737,37 @@
       <div id="appsChips" class="flex flex-wrap gap-1.5 px-4 pb-2.5 max-h-[82px] overflow-auto scroll-thin"></div>
       <div id="appsGrid" class="ap-grid scroll-thin"></div>
       <div id="appsFoot" class="px-4 py-2 border-t border-slate-700/70 font-mono text-[10px] text-slate-400 text-center">Klik kartu untuk membuka di tab baru</div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CYBER GUARD HUD (ANTI-HACKER PROTEKSI KONTEN)
+  ========================================================== -->
+  <div id="guardOv" class="no-print" role="dialog" aria-modal="true" aria-label="Cyber Guard HUD">
+    <div class="gGrid"></div>
+    <div class="gScan"></div>
+    <div class="gCard">
+      <div class="gShieldWrap">
+        <span class="gRing"></span><span class="gRing r2"></span><span class="gRing r3"></span>
+        <div class="gShield"><i class="fa-solid fa-shield-halved"></i></div>
+      </div>
+      <div class="gTitle" id="gTitle">AKSES DIBLOKIR</div>
+      <div class="gReason" id="gReason">—</div>
+      <div class="gMeta"><span id="gHit">Percobaan ke-0</span><span id="gTime">--:--:--</span></div>
+      <div class="gLog" id="gLog"></div>
+      <div class="gProts">
+        <span><i class="fa-solid fa-check"></i> Kode sumber</span>
+        <span><i class="fa-solid fa-check"></i> DevTools</span>
+        <span><i class="fa-solid fa-check"></i> Klik kanan</span>
+        <span><i class="fa-solid fa-check"></i> Simpan halaman</span>
+        <span><i class="fa-solid fa-check"></i> Cetak</span>
+        <span><i class="fa-solid fa-check"></i> Salin massal</span>
+      </div>
+      <div class="gBtns">
+        <button id="guardCloseBtn" type="button" class="gBtn"><i class="fa-solid fa-xmark"></i> Tutup</button>
+        <button id="guardTestBtn" type="button" class="gBtn gBtnT"><i class="fa-solid fa-bolt"></i> Uji proteksi</button>
+      </div>
+      <div class="gNote">Proteksi aktif selama sesi ini · log tersimpan lokal di perangkat · klik tombol <b>Cetak / PDF</b> di tab Laporan untuk mencetak resmi</div>
     </div>
   </div>
 
@@ -4772,9 +4919,27 @@
         </svg>`;
       }
 
+      function escHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
       function buildBotReply(rawQuery) {
         const q = rawQuery.toLowerCase();
         const r = calcResult;
+
+        if (["hacker", "anti hacker", "cyber guard", "cyberguard", "proteksi", "f12", "ctrl+u", "devtools", "klik kanan", "salin massal"].some((kw) => q.includes(kw))) {
+          return {
+            title: "Cyber Guard & HUD Anti-Hacker",
+            body: `<strong>Cyber Guard</strong> melindungi konten aplikasi StruktuRA 3D Pro dan menampilkan HUD peringatan saat terdeteksi percobaan akses tidak wajar.<br>• Diblokir: <strong>Ctrl+U</strong> (kode sumber), <strong>F12</strong> &amp; <strong>Ctrl+Shift+I/J/C/K/E</strong> (DevTools), <strong>Ctrl+S</strong> (simpan), <strong>Ctrl+P</strong> (cetak), <strong>klik kanan</strong> di luar kolom input/chat, serta <strong>salin massal</strong>.<br>• HUD menampilkan status <strong>AKSES DIBLOKIR</strong>, alasan, jam, penghitung percobaan, log lokal, dan efek suara peringatan; menutup otomatis setelah 5,6 detik atau tombol <strong>Esc</strong>.<br>• Klik tombol perisai <strong>GUARD</strong> (atau tekan <strong>G</strong>) untuk melihat status &amp; uji proteksi.<br>• Klik kanan dan salin teks tetap diizinkan di kolom input, kotak chat, dan pratinjau laporan resmi.<br><br><em>Catatan:</em> proteksi bersifat sisi klien untuk mencegah pengambilan konten secara sengaja, bukan pengganti keamanan server.`,
+            visual: null,
+            searchQuery: "Keamanan web proteksi sisi klien DevTools anti inspect"
+          };
+        }
 
         if (q.includes("aman") || q.includes("status") || q.includes("cek keamanan") || q.includes("dcr")) {
           return {
@@ -4842,8 +5007,8 @@
         }
 
         return {
-          title: `Ringkasan Cepat untuk "${rawQuery.slice(0, 40)}"`,
-          body: `Saya dapat menjelaskan detail teknis disertai diagram visual untuk:<br>• <strong>Balok & Momen</strong> (BMD/SFD, lentur, geser)<br>• <strong>Kolom Utama</strong> (aksial, daktilitas, sengkang)<br>• <strong>Gempa SNI 1726</strong> (Ta, Cs, base shear V)<br>• <strong>Pelat Lantai</strong> & <strong>Fondasi Footplat</strong><br>• <strong>Volume & RAB</strong> struktur gedung ini.<br><br>Anda juga bisa menelusuri topik tersebut langsung lewat tautan <strong>Wikipedia, Google, Perplexity, ChatGPT, atau Gemini</strong> di bawah ini:`,
+          title: `Ringkasan Cepat untuk "${escHtml(rawQuery.slice(0, 40))}"`,
+          body: `Saya dapat menjelaskan detail teknis disertai diagram visual untuk:<br>• <strong>Balok & Momen</strong> (BMD/SFD, lentur, geser)<br>• <strong>Kolom Utama</strong> (aksial, daktilitas, sengkang)<br>• <strong>Gempa SNI 1726</strong> (Ta, Cs, base shear V)<br>• <strong>Pelat Lantai</strong> & <strong>Fondasi Footplat</strong><br>• <strong>Volume & RAB</strong> struktur gedung ini.<br>• <strong>Cyber Guard</strong> (proteksi anti-hacker).<br><br>Anda juga bisa menelusuri topik tersebut langsung lewat tautan <strong>Wikipedia, Google, Perplexity, ChatGPT, atau Gemini</strong> di bawah ini:`,
           visual: svgConcreteCurve(),
           searchQuery: rawQuery
         };
@@ -4852,7 +5017,7 @@
       function appendUserMsg(text) {
         const div = document.createElement("div");
         div.className = "flex justify-end anim-fade-up";
-        div.innerHTML = `<div class="max-w-[85%] rounded-2xl rounded-br-sm px-3 py-2 text-xs bg-[var(--primary)] text-[var(--primary-foreground)] leading-relaxed">${text.replace(/</g, "&lt;")}</div>`;
+        div.innerHTML = `<div class="max-w-[85%] rounded-2xl rounded-br-sm px-3 py-2 text-xs bg-[var(--primary)] text-[var(--primary-foreground)] leading-relaxed">${escHtml(text)}</div>`;
         chatMessages.appendChild(div);
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }
@@ -4938,7 +5103,8 @@
           ["Elemen Balok", `${(r.geom.beamXCountPerFloor + r.geom.beamYCountPerFloor) * state.nFloors} batang`],
           ["Tema Aktif", currentTheme.toUpperCase()],
           ["Mode Viewport", state.viewMode.toUpperCase()],
-          ["DCR Maksimum", r.maxDcr.toFixed(2)]
+          ["DCR Maksimum", r.maxDcr.toFixed(2)],
+          ["Cyber Guard", `AKTIF (${GUARD.hits} percobaan)`]
         ];
         document.getElementById("progDiagnostics").innerHTML = diag
           .map(([k, v]) => `<div>${k}: <span class="text-[var(--foreground)] font-medium">${v}</span></div>`)
@@ -5092,12 +5258,14 @@
           return;
         }
         if (typing) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const k = e.key.toLowerCase();
         if (k === "t") document.getElementById("btnThemeToggle").click();
         if (k === "f") toggleFullscreen();
         if (k === "s") openScreensaver();
         if (k === "c") toggleChatbot();
         if (k === "r") runStructuralAnalysis();
+        if (k === "g") guardOpenInfo();
       });
 
 
@@ -5885,6 +6053,187 @@
           document.getElementById("reportPreviewModal").classList.add("hidden");
         }
       });
+
+      /* ===========================================================
+         14. CYBER GUARD · PROTEKSI KONTEN + HUD ANIMASI
+         (Ported from Bendungan Urugan Command Centre Pro)
+      =========================================================== */
+      const GUARD = { hits: 0, log: [], timer: null, armed: false, ac: null };
+      const GUARD_ALLOW_SEL = 'input,textarea,select,[contenteditable="true"],#chatMessages,#appsSearch';
+      const GUARD_ALLOW_COPY_SEL = 'input,textarea,select,[contenteditable="true"],#chatMessages,#reportPreviewBody';
+
+      function guardTime() {
+        try {
+          return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date());
+        } catch (e) { return "--:--:--"; }
+      }
+      function guardLoad() {
+        try {
+          GUARD.hits = parseInt(localStorage.getItem("struktura_guard_hits") || "0", 10) || 0;
+          const raw = JSON.parse(localStorage.getItem("struktura_guard_log") || "[]");
+          GUARD.log = Array.isArray(raw) ? raw.slice(0, 12) : [];
+        } catch (e) { GUARD.hits = 0; GUARD.log = []; }
+      }
+      function guardSave() {
+        try {
+          localStorage.setItem("struktura_guard_hits", String(GUARD.hits));
+          localStorage.setItem("struktura_guard_log", JSON.stringify(GUARD.log.slice(0, 12)));
+        } catch (e) {}
+      }
+      function guardUpdateBadge() {
+        const b = document.getElementById("fabGuardBadge");
+        if (!b) return;
+        if (GUARD.hits > 0) {
+          b.textContent = GUARD.hits > 99 ? "99+" : String(GUARD.hits);
+          b.classList.remove("hidden");
+        } else {
+          b.classList.add("hidden");
+        }
+      }
+      function guardRenderLog() {
+        const el = document.getElementById("gLog");
+        if (!el) return;
+        if (!GUARD.log.length) {
+          el.innerHTML = '<div class="row"><time>—</time><span>Belum ada pelanggaran tercatat.</span></div>';
+          return;
+        }
+        el.innerHTML = GUARD.log.slice(0, 6)
+          .map((r) => `<div class="row"><time>${escHtml(r.t)}</time><span>${escHtml(r.r)}</span></div>`)
+          .join("");
+      }
+      function guardBeep() {
+        try {
+          const C = window.AudioContext || window.webkitAudioContext;
+          if (!C) return;
+          GUARD.ac = GUARD.ac || new C();
+          const ac = GUARD.ac;
+          if (ac.state === "suspended") ac.resume();
+          [0, 0.14].forEach((d, i) => {
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = "square";
+            o.frequency.value = i ? 520 : 760;
+            g.gain.setValueAtTime(0.0001, ac.currentTime + d);
+            g.gain.exponentialRampToValueAtTime(0.06, ac.currentTime + d + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d + 0.11);
+            o.connect(g); g.connect(ac.destination);
+            o.start(ac.currentTime + d); o.stop(ac.currentTime + d + 0.13);
+          });
+        } catch (e) {}
+      }
+      function guardShow(auto) {
+        const ov = document.getElementById("guardOv");
+        if (!ov) return;
+        ov.classList.add("on");
+        clearTimeout(GUARD.timer);
+        if (auto) GUARD.timer = setTimeout(guardClose, 5600);
+      }
+      function guardClose() {
+        const ov = document.getElementById("guardOv");
+        if (!ov) return;
+        clearTimeout(GUARD.timer);
+        ov.classList.remove("on");
+      }
+      function guardHit(reason) {
+        GUARD.hits++;
+        GUARD.log.unshift({ t: guardTime(), r: reason });
+        GUARD.log = GUARD.log.slice(0, 12);
+        guardSave();
+        guardUpdateBadge();
+        const t = document.getElementById("gTitle");
+        const r = document.getElementById("gReason");
+        const h = document.getElementById("gHit");
+        const tm = document.getElementById("gTime");
+        if (t) t.textContent = "AKSES DIBLOKIR";
+        if (r) r.textContent = reason + " diblokir oleh Cyber Guard.";
+        if (h) h.textContent = "Percobaan ke-" + GUARD.hits;
+        if (tm) tm.textContent = guardTime();
+        guardRenderLog();
+        guardShow(true);
+        guardBeep();
+      }
+      function guardOpenInfo() {
+        const t = document.getElementById("gTitle");
+        const r = document.getElementById("gReason");
+        const h = document.getElementById("gHit");
+        const tm = document.getElementById("gTime");
+        if (t) t.textContent = "CYBER GUARD AKTIF";
+        if (r) r.textContent = "Proteksi konten berjalan: kode sumber, DevTools, klik kanan, simpan halaman, cetak pintasan, dan salin massal diblokir.";
+        if (h) h.textContent = "Pelanggaran tercatat: " + GUARD.hits;
+        if (tm) tm.textContent = guardTime();
+        guardRenderLog();
+        guardShow(false);
+      }
+      function guardTest() { guardHit("Uji proteksi manual"); }
+      function guardArm() {
+        if (GUARD.armed) return;
+        GUARD.armed = true;
+        document.addEventListener("contextmenu", (e) => {
+          const tgt = e.target;
+          if (tgt && tgt.closest && tgt.closest(GUARD_ALLOW_SEL)) return;
+          e.preventDefault();
+          guardHit("Klik kanan");
+        }, true);
+        document.addEventListener("keydown", (e) => {
+          const k = String(e.key || "").toLowerCase();
+          const mod = e.ctrlKey || e.metaKey;
+          if (k === "escape") {
+            const ov = document.getElementById("guardOv");
+            if (ov && ov.classList.contains("on")) {
+              e.preventDefault();
+              e.stopPropagation();
+              guardClose();
+              return;
+            }
+          }
+          if (k === "f12") { e.preventDefault(); e.stopPropagation(); guardHit("Membuka DevTools (F12)"); return; }
+          if (mod && e.shiftKey && ["i", "j", "c", "k", "e"].includes(k)) {
+            e.preventDefault(); e.stopPropagation();
+            guardHit("Pintasan DevTools (Ctrl+Shift+" + k.toUpperCase() + ")");
+            return;
+          }
+          if (mod && k === "u") { e.preventDefault(); e.stopPropagation(); guardHit("Melihat kode sumber (Ctrl+U)"); return; }
+          if (mod && k === "s") { e.preventDefault(); e.stopPropagation(); guardHit("Menyimpan halaman (Ctrl+S)"); return; }
+          if (mod && k === "p") { e.preventDefault(); e.stopPropagation(); guardHit("Mencetak halaman (Ctrl+P)"); return; }
+        }, true);
+        document.addEventListener("copy", (e) => {
+          const tgt = e.target;
+          if (tgt && tgt.closest && tgt.closest(GUARD_ALLOW_COPY_SEL)) return;
+          const sel = window.getSelection ? String(window.getSelection().toString() || "") : "";
+          if (sel.length > 120) {
+            e.preventDefault();
+            guardHit("Salin massal konten (" + sel.length + " karakter)");
+          }
+        }, true);
+        document.addEventListener("cut", (e) => {
+          const tgt = e.target;
+          if (tgt && tgt.closest && tgt.closest(GUARD_ALLOW_COPY_SEL)) return;
+          const sel = window.getSelection ? String(window.getSelection().toString() || "") : "";
+          if (sel.length > 120) {
+            e.preventDefault();
+            guardHit("Potong massal konten (" + sel.length + " karakter)");
+          }
+        }, true);
+      }
+
+      const guardOvEl = document.getElementById("guardOv");
+      const guardCloseBtn = document.getElementById("guardCloseBtn");
+      const guardTestBtn = document.getElementById("guardTestBtn");
+      const btnHeaderGuard = document.getElementById("btnHeaderGuard");
+      const fabGuard = document.getElementById("fabGuard");
+      if (guardCloseBtn) guardCloseBtn.addEventListener("click", guardClose);
+      if (guardTestBtn) guardTestBtn.addEventListener("click", guardTest);
+      if (btnHeaderGuard) btnHeaderGuard.addEventListener("click", guardOpenInfo);
+      if (fabGuard) fabGuard.addEventListener("click", guardOpenInfo);
+      if (guardOvEl) {
+        guardOvEl.addEventListener("click", (e) => {
+          if (e.target === guardOvEl) guardClose();
+        });
+      }
+
+      guardLoad();
+      guardArm();
+      guardRenderLog();
+      guardUpdateBadge();
 
       // Initial render + Earth Splash
       syncInputsFromState();
